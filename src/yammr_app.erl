@@ -1,22 +1,24 @@
 -module(yammr_app).
 -behaviour(application).
 
--export([start/2, stop/1]).
+-export([start/2, stop/1, init/2]).
 
 start(_StartType, _StartArgs) ->
     ConfigPath = os:getenv("YAMMR_CONFIG_PATH", "/etc/yammr/config.toml"),
     yammr_sup:start_link(ConfigPath),
 
-    {ok, YammrPort} = yammr_config:get([server, port]),
-
-    % Configure
-    % Compile the routes into a opaque dispatch rules
+    {ok, HttpPort} = yammr_config:get([server, port]),
     Dispatch = cowboy_router:compile([{'_', proxy_config() ++ oidc_config() ++ yammr_ui:routes()}]),
-    {ok, Pid} = cowboy:start_clear(yammr_proxy, [{port, YammrPort}], #{
-        env => #{dispatch => Dispatch}
-    }),
-    ok = maybe_start_tls(Dispatch),
-    {ok, Pid}.
+
+    case tls_config() of 
+        not_found ->
+            logger:error("Could not start yammr: HTTPS certificate, private key, or TLS port left unspecified!"),
+            {error, tls_not_configured};
+        {ok, #{cert := Cert, key := Key, port := TlsPort}} -> 
+            start_tls(TlsPort, Cert, Key, Dispatch),
+            start_http_redirect(HttpPort, TlsPort),
+            {ok, self()}
+    end.
 
 stop(_State) ->
     ok.
@@ -49,36 +51,39 @@ proxy_config() ->
         }}
     ].
 
-%% TLS listener is opt-in: only when both [server] cert and key are set.
-%% Missing (or half-set) keys mean plain HTTP only, same as before.
-maybe_start_tls(Dispatch) ->
+tls_config() ->
     maybe
         {ok, Cert} ?= yammr_config:get([server, cert_path]),
         {ok, Key} ?= yammr_config:get([server, key_path]),
         {ok, Port} ?= yammr_config:get([server, tls_port]),
-        TLSOpts = [
-            {port, Port},
-            {certfile, binary_to_list(Cert)},
-            {keyfile, binary_to_list(Key)},
-            {versions, ['tlsv1.2', 'tlsv1.3']}
-        ],
-        %% If the user asks for TLS, and we fail to start it then crash
-        {ok, _} = cowboy:start_tls(yammr_proxy_tls, TLSOpts, #{
-            env => #{dispatch => Dispatch}
-        }),
-        ok
+        {ok, #{cert => Cert, key => Key, port => Port}}
     else
-        {error, not_found} ->
-            logger:warning(
-                "yammr: TLS listener disabled, missing [server] keys: ~p; serving plain HTTP only",
-                [missing_tls_keys()]
-            ),
-            ok
+        {error, not_found} -> not_found
     end.
 
-%% Which of the all-or-nothing TLS keys are unset (for the boot log).
-missing_tls_keys() ->
-    [
-        K
-     || K <- [cert_path, key_path, tls_port], yammr_config:get([server, K]) =:= {error, not_found}
-    ].
+start_tls(Port, Cert, Key, Dispatch) ->
+    TLSOpts = [
+        {port, Port},
+        {certfile, binary_to_list(Cert)},
+        {keyfile, binary_to_list(Key)},
+        {versions, ['tlsv1.2', 'tlsv1.3']}
+    ],
+    {ok, _} = cowboy:start_tls(yammr_proxy_tls, TLSOpts, #{env => #{dispatch => Dispatch}}),
+    ok.
+
+start_http_redirect(HttpPort, TlsPort) ->
+    RedirectDispatch = cowboy_router:compile([
+        {'_', [{'_', ?MODULE, #{action => redirect, tls_port => TlsPort}}]}
+    ]),
+    {ok, _} = cowboy:start_clear(yammr_proxy_redirect, [{port, HttpPort}], #{env => #{dispatch => RedirectDispatch}}),
+    ok.
+
+init(Req0, #{action := redirect, tls_port := TlsPort}) ->
+    {Host, Req1} = cowboy_req:host(Req0),
+    {Path, Req2} = cowboy_req:path(Req1),
+    {Qs, Req3} = cowboy_req:qs(Req2),
+    Location = iolist_to_binary([
+        "https://", Host, ":", integer_to_binary(TlsPort), Path, Qs
+    ]),
+    Req = cowboy_req:reply(308, #{<<"location">> => Location}, Req3),
+    {ok, Req, #{}}.

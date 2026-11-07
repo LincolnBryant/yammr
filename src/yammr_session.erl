@@ -9,18 +9,15 @@
 -type user() :: #{email := binary(), name := binary()}.
 
 -define(COOKIE, <<"yammr_session">>).
-% TODO: Determine a good TTL for the cookie
-
-% 8hr
--define(TTL_MS, 8 * 60 * 60 * 1000).
+-define(COOKIE_TTL_SEC, 8 * 60 * 60).
 
 %% Start a session from verified ID-token claims and set the cookie.
 -spec start(map(), cowboy_req:req()) -> cowboy_req:req().
 start(Claims, Req) ->
     Email = maps:get(<<"email">>, Claims, <<"unknown">>),
     Name = maps:get(<<"name">>, Claims, Email),
-    {ok, Id} = yammr_auth_store:put(#{email => Email, name => Name}, ?TTL_MS),
-    cowboy_req:set_resp_cookie(?COOKIE, Id, Req, cookie_opts(Req, ?TTL_MS div 1000)).
+    {ok, Id} = yammr_auth_store:put(#{email => Email, name => Name}, (?COOKIE_TTL_SEC) * 1000),
+    cowboy_req:set_resp_cookie(?COOKIE, Id, Req, session_cookie_opts()).
 
 %% The signed-in user for this request, if any.
 -spec current(cowboy_req:req()) -> {ok, user()} | none.
@@ -34,7 +31,7 @@ current(Req) ->
 -spec clear(cowboy_req:req()) -> cowboy_req:req().
 clear(Req) ->
     ok = yammr_auth_store:delete(cookie(Req)),
-    cowboy_req:set_resp_cookie(?COOKIE, <<>>, Req, cookie_opts(Req, 0)).
+    cowboy_req:set_resp_cookie(?COOKIE, <<>>, Req, session_cookie_clear_opts()).
 
 %% Internal
 
@@ -48,11 +45,20 @@ cookie(Req) ->
 %% (cowboy:start_clear -> http, cowboy:start_tls -> https). A Secure cookie
 %% sent over plain http is dropped by the browser, so this must reflect the
 %% real transport rather than configuration.
-cookie_opts(Req, MaxAge) ->
+session_cookie_opts() ->
     #{
         http_only => true,
-        secure => cowboy_req:scheme(Req) =:= <<"https">>,
-        same_site => lax,
-        max_age => MaxAge,
+        secure => true,
+        same_site => strict,
+        max_age => ?COOKIE_TTL_SEC,
+        path => <<"/">>
+    }.
+
+session_cookie_clear_opts() ->
+    #{
+        http_only => true,
+        secure => true,
+        same_site => strict,
+        max_age => 0,
         path => <<"/">>
     }.

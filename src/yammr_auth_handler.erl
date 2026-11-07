@@ -11,6 +11,8 @@
 %% starting over, so does_not_exist/expired redirect here instead of
 %% showing the error page.
 -define(LOGIN_PATH, <<"/yammr/auth/login">>).
+%% Maximum lifetime of the handshake cookie (in seconds)
+-define(HANDSHAKE_COOKIE_TTL, 600).
 
 init(Req, #{action := login} = Opts) -> login(Req, Opts);
 init(Req, #{action := callback} = Opts) -> callback(Req, Opts);
@@ -43,14 +45,7 @@ login(Req0, Opts) ->
     },
     case oidcc:create_redirect_url(yammr_oidc_provider, ClientID, ClientSecret, OidcOpts) of
         {ok, Url} ->
-            Req = cowboy_req:set_resp_cookie(<<"yammr_auth">>, HandshakeId, Req0, #{
-                http_only => true,
-				% Prob need to set these to false/lax for local development
-                secure => true,
-                same_site => strict,
-                max_age => 600,
-                path => <<"/yammr/auth">>
-            }),
+            Req = cowboy_req:set_resp_cookie(<<"yammr_auth">>, HandshakeId, Req0, handshake_cookie_pending_opts()),
             {ok, cowboy_req:reply(302, #{~"location" => iolist_to_binary(Url)}, Req), Opts};
         {error, {http_error, 400, #{<<"error_description">> := Err}}} ->
             logger:notice("Sign-in to Okta failed: ~p", [Err]),
@@ -121,14 +116,22 @@ logout(Req0, Opts) ->
 redirect(Location, Req) ->
     cowboy_req:reply(302, #{<<"location">> => Location}, Req).
 
-%% The handshake is one-shot server-side (take/1 deletes the entry), so
-%% expire it client-side on every callback exit. Otherwise each completed
-%% login leaves a dead cookie that fails the same way on any replay.
-clear_handshake_cookie(Req) ->
-    cowboy_req:set_resp_cookie(<<"yammr_auth">>, <<>>, Req, #{
+handshake_cookie_clear_opts() ->
+    #{
         http_only => true,
-        secure => false,
-        same_site => lax,
-        max_age => 0,
-        path => <<"/yammr/auth">>
-    }).
+        secure => true,
+        same_site => strict,
+        path => <<"/yammr/auth">>,
+        max_age => 0
+    }.
+handshake_cookie_pending_opts() ->
+    #{
+        http_only => true,
+        secure => true,
+        same_site => strict,
+        path => <<"/yammr/auth">>,
+        max_age => ?HANDSHAKE_COOKIE_TTL
+    }.
+
+clear_handshake_cookie(Req) ->
+    cowboy_req:set_resp_cookie(<<"yammr_auth">>, <<>>, Req, handshake_cookie_clear_opts()).

@@ -27,9 +27,9 @@ start_link(ConfigPath) ->
 %%                  modules => modules()}   % optional
 init([ConfigPath]) ->
     SupFlags = #{
-        strategy => one_for_all,
-        intensity => 0,
-        period => 1
+        strategy => one_for_one,
+        intensity => 5,
+        period => 60
     },
     ChildSpecs = [
         #{

@@ -45,7 +45,7 @@ login(Req0, Opts) ->
         {ok, Url} ->
             Req = cowboy_req:set_resp_cookie(<<"yammr_auth">>, HandshakeId, Req0, #{
                 http_only => true,
-				% Prob need to set these to false/lax for local development
+                % Prob need to set these to false/lax for local development
                 secure => true,
                 same_site => strict,
                 max_age => 600,

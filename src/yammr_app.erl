@@ -3,82 +3,148 @@
 
 -export([start/2, stop/1]).
 
+-define(DEFAULT_CONFIG_PATH, "/etc/yammr/config.toml").
+
 start(_StartType, _StartArgs) ->
-    ConfigPath = os:getenv("YAMMR_CONFIG_PATH", "/etc/yammr/config.toml"),
-    yammr_sup:start_link(ConfigPath),
+    % Get config path and start the config server
+    ConfigPath = os:getenv("YAMMR_CONFIG_PATH", ?DEFAULT_CONFIG_PATH),
+    % Early abort if the config file isn't found
+    case filelib:is_file(ConfigPath) of
+        false -> 
+            logger:error("Configuration file MISSING! Either define YAMMR_CONFIG_PATH in the path or use the default path"),
+            {error, missing_config};
+        true ->
+            {ok, SupPid} = yammr_sup:start_link(ConfigPath),
 
-    {ok, YammrPort} = yammr_config:get([server, port]),
+            % Start Khepri DB
+            start_khepri(),
 
-    % Configure
-    % Compile the routes into a opaque dispatch rules
-    Dispatch = cowboy_router:compile([{'_', proxy_config() ++ oidc_config() ++ yammr_ui:routes()}]),
-    {ok, Pid} = cowboy:start_clear(yammr_proxy, [{port, YammrPort}], #{
-        env => #{dispatch => Dispatch}
-    }),
-    ok = maybe_start_tls(Dispatch),
-    {ok, Pid}.
+            % Set up the plaintext and TLS listeners - Cowboy manages supervision for
+            % these
+            Dispatch = cowboy_router:compile([
+                {'_',
+                    proxy_config() ++
+                        oidc_config() ++
+                        yammr_ui:routes()}
+            ]),
+            start_clear(Dispatch),
+            start_tls(Dispatch),
+            {ok, SupPid}
+    end.
 
 stop(_State) ->
+    % Dismantle the Cowboy listeners
+    cowboy:stop_listener(yammr_proxy),
+    cowboy:stop_listener(yammr_proxy_tls),
     ok.
 
 %% internal functions
 oidc_config() ->
-    {ok, ClientId} = yammr_config:get([oidc, client_id]),
-    {ok, ClientSecret} = yammr_config:get([oidc, client_secret]),
-    {ok, ClientRedirectURI} = yammr_config:get([oidc, client_redirect_uri]),
-    AuthOpts = #{
-        client_id => ClientId,
-        client_secret => ClientSecret,
-        client_redirect_uri => ClientRedirectURI
-    },
-    [
-        {"/yammr/auth/login", yammr_auth_handler, AuthOpts#{action => login}},
-        {"/yammr/auth/callback", yammr_auth_handler, AuthOpts#{action => callback}},
-        {"/yammr/auth/logout", yammr_auth_handler, AuthOpts#{action => logout}}
-    ].
+    maybe
+        {ok, OIDCCfg} ?= yammr_config:get([oidc]),
+        {ok, ClientId} ?= maps:find(<<"client_id">>, OIDCCfg),
+        {ok, ClientSecret} ?= maps:find(<<"client_secret">>, OIDCCfg),
+        {ok, ClientRedirectURI} ?= maps:find(<<"client_redirect_uri">>, OIDCCfg),
+        AuthOpts = #{
+            client_id => ClientId,
+            client_secret => ClientSecret,
+            client_redirect_uri => ClientRedirectURI
+        },
+        [
+            {"/yammr/auth/login", yammr_auth_handler, AuthOpts#{action => login}},
+            {"/yammr/auth/callback", yammr_auth_handler, AuthOpts#{action => callback}},
+            {"/yammr/auth/logout", yammr_auth_handler, AuthOpts#{action => logout}}
+        ]
+    else
+        {error, not_found} ->
+            logger:warning("static proxy disabled, missing [oidc] section in config"),
+            [];
+        error ->
+            logger:warning(
+                "static proxy disabled, missing one or more of: [host, port, api_token]"
+            ),
+            []
+    end.
 
 proxy_config() ->
-    {ok, UpHost} = yammr_config:get([upstream, host]),
-    {ok, UpPort} = yammr_config:get([upstream, port]),
-    {ok, UpToken} = yammr_config:get([upstream, api_token]),
-    [
-        {"/v1/[...]", yammr_oai_proxy, #{
-            up_host => binary_to_list(UpHost),
-            up_port => UpPort,
-            up_token => binary_to_list(UpToken)
-        }}
-    ].
-
-%% TLS listener is opt-in: only when both [server] cert and key are set.
-%% Missing (or half-set) keys mean plain HTTP only, same as before.
-maybe_start_tls(Dispatch) ->
     maybe
-        {ok, Cert} ?= yammr_config:get([server, cert_path]),
-        {ok, Key} ?= yammr_config:get([server, key_path]),
-        {ok, Port} ?= yammr_config:get([server, tls_port]),
-        TLSOpts = [
-            {port, Port},
-            {certfile, binary_to_list(Cert)},
-            {keyfile, binary_to_list(Key)},
-            {versions, ['tlsv1.2', 'tlsv1.3']}
-        ],
-        %% If the user asks for TLS, and we fail to start it then crash
-        {ok, _} = cowboy:start_tls(yammr_proxy_tls, TLSOpts, #{
-            env => #{dispatch => Dispatch}
-        }),
-        ok
+        {ok, UpCfg} ?= yammr_config:get([upstream]),
+        {ok, UpHostBin} ?= maps:find(<<"host">>, UpCfg),
+        {ok, UpPort} ?= maps:find(<<"port">>, UpCfg),
+        {ok, UpTokenBin} ?= maps:find(<<"api_token">>, UpCfg),
+        [
+            {"/v1/[...]", yammr_oai_proxy, #{
+                up_host => binary_to_list(UpHostBin),
+                up_port => UpPort,
+                up_token => binary_to_list(UpTokenBin)
+            }}
+        ]
     else
         {error, not_found} ->
             logger:warning(
-                "yammr: TLS listener disabled, missing [server] keys: ~p; serving plain HTTP only",
-                [missing_tls_keys()]
+                "static proxy disabled, missing [upstream] section in config"
             ),
-            ok
+            [];
+        error ->
+            logger:warning(
+                "static proxy disabled, missing one or more of: [host, port, api_token]"
+            ),
+            []
     end.
 
-%% Which of the all-or-nothing TLS keys are unset (for the boot log).
-missing_tls_keys() ->
-    [
-        K
-     || K <- [cert_path, key_path, tls_port], yammr_config:get([server, K]) =:= {error, not_found}
-    ].
+start_khepri() ->
+    maybe
+        {ok, ServerCfg} ?= yammr_config:get([server]),
+        {ok, Db2Path} ?= maps:find(<<"db2_path">>, ServerCfg),
+        khepri:start(binary_to_list(Db2Path))
+    else
+        {error, not_found} ->
+            logger:warning("Khepri disabled, missing [server] section in config"),
+            {error, missing_config};
+        error ->
+            logger:warning("Khepri disabled, missing [db2_path]"),
+            {error, missing_config}
+    end.
+
+start_clear(Dispatch) ->
+    maybe
+        {ok, ServerCfg} ?= yammr_config:get([server]),
+        {ok, HttpPort} ?= maps:find(<<"http_port">>, ServerCfg),
+        cowboy:start_clear(yammr_proxy, [{port, HttpPort}], #{
+            env => #{dispatch => Dispatch}
+        })
+    else
+        {error, not_found} ->
+            logger:warning("http server disabled, missing [server] section in config"),
+            {error, missing_config};
+        error ->
+            logger:warning("http disabled, missing [http_port]"),
+            {error, missing_config}
+    end.
+
+start_tls(Dispatch) ->
+    maybe
+        {ok, ServerCfg} ?= yammr_config:get([server]),
+        {ok, TlsCert} ?= maps:find(<<"cert_path">>, ServerCfg),
+        {ok, TlsKey} ?= maps:find(<<"key_path">>, ServerCfg),
+        {ok, HttpsPort} ?= maps:find(<<"https_port">>, ServerCfg),
+        TlsOpts = [
+            {port, HttpsPort},
+            {certfile, binary_to_list(TlsCert)},
+            {keyfile, binary_to_list(TlsKey)},
+            {versions, ['tlsv1.2', 'tlsv1.3']}
+        ],
+        %% If the user asks for TLS, and we fail to start it then crash
+        cowboy:start_tls(yammr_proxy_tls, TlsOpts, #{
+            env => #{dispatch => Dispatch}
+        })
+    else
+        {error, not_found} ->
+            logger:warning("https server disabled, missing [server] section in config"),
+            {error, missing_config};
+        error ->
+            logger:warning(
+                "https listener disabled, missing one of: [cert_path, key_path, https_port]"
+            ),
+            {error, missing_config}
+    end.

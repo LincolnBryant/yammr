@@ -31,20 +31,28 @@ init([]) ->
         intensity => 0,
         period => 1
     },
-    {ok, IssuerBin} = yammr_config:get([oidc, issuer]),
-    ChildSpecs = [
-        #{
-            id => oidcc_provider_configuration_worker,
-            start =>
-                {oidcc_provider_configuration_worker, start_link, [
-                    #{
-                        issuer => IssuerBin,
-                        name => {local, yammr_oidc_provider}
-                    }
-                ]},
-            shutdown => brutal_kill
-        }
-    ],
+    % Check if the OIDC section is even defined
+    ChildSpecs =
+        maybe
+            {ok, OidcCfg} ?= yammr_config:get([oidc]),
+            {ok, IssuerBin} ?= maps:find(<<"issuer">>, OidcCfg),
+            [
+                #{
+                    id => oidcc_provider_configuration_worker,
+                    start =>
+                        {oidcc_provider_configuration_worker, start_link, [
+                            #{
+                                issuer => IssuerBin,
+                                name => {local, yammr_oidc_provider}
+                            }
+                        ]},
+                    shutdown => brutal_kill
+                }
+            ]
+        else
+            {error, not_found} -> [];
+            error -> []
+        end,
     {ok, {SupFlags, ChildSpecs}}.
 
 %% internal functions

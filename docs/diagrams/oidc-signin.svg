@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title id="t">OIDC sign-in sequence</title>
+  <desc id="d">Sequence of messages between the browser, yammr, and Globus Auth during sign-in, in eight steps.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+  </defs>
+  <rect width="960" height="600" rx="10" fill="#ffffff"/>
+
+  <!-- actors -->
+  <rect x="70" y="24" width="180" height="44" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="160" y="51" text-anchor="middle" font-size="14" font-weight="600" fill="#0f172a">Your browser</text>
+  <rect x="390" y="24" width="180" height="44" rx="8" fill="#fff7ed" stroke="#ea580c"/>
+  <text x="480" y="51" text-anchor="middle" font-size="14" font-weight="600" fill="#9a3412">yammr (AWS host)</text>
+  <rect x="710" y="24" width="180" height="44" rx="8" fill="#eff6ff" stroke="#3b82f6"/>
+  <text x="800" y="51" text-anchor="middle" font-size="14" font-weight="600" fill="#1e3a8a">Globus Auth</text>
+
+  <line x1="160" y1="68" x2="160" y2="580" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <line x1="480" y1="68" x2="480" y2="580" stroke="#94a3b8" stroke-dasharray="4 4"/>
+  <line x1="800" y1="68" x2="800" y2="580" stroke="#94a3b8" stroke-dasharray="4 4"/>
+
+  <g font-size="13" fill="#0f172a">
+    <!-- 1 -->
+    <line x1="160" y1="112" x2="478" y2="112" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="320" y="103" text-anchor="middle">1. Click "sign in": GET /yammr/auth/login</text>
+
+    <!-- 2 -->
+    <line x1="480" y1="172" x2="162" y2="172" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="320" y="149" text-anchor="middle">2. Redirect to Globus, carrying client ID, redirect URI,</text>
+    <text x="320" y="165" text-anchor="middle">scopes, and a one-time "state". Sets a short-lived cookie.</text>
+
+    <!-- 3 -->
+    <line x1="160" y1="222" x2="798" y2="222" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="480" y="213" text-anchor="middle">3. Browser opens auth.globus.org/v2/oauth2/authorize</text>
+
+    <!-- 4 -->
+    <rect x="620" y="244" width="290" height="50" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+    <text x="765" y="265" text-anchor="middle" fill="#1e3a8a">4. You log in with your institution and</text>
+    <text x="765" y="283" text-anchor="middle" fill="#1e3a8a">agree to share name and email</text>
+
+    <!-- 5 -->
+    <line x1="800" y1="340" x2="162" y2="340" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="480" y="331" text-anchor="middle">5. Redirect back to the registered redirect URI with a one-time "code"</text>
+
+    <!-- 6 -->
+    <line x1="160" y1="390" x2="478" y2="390" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="320" y="381" text-anchor="middle">6. GET /yammr/auth/callback?code=...&amp;state=...</text>
+
+    <!-- 7 -->
+    <line x1="480" y1="440" x2="798" y2="440" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="640" y="431" text-anchor="middle">7. Code + client secret (server to server)</text>
+    <line x1="800" y1="484" x2="482" y2="484" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="640" y="475" text-anchor="middle">ID token: signed proof of name and email</text>
+
+    <!-- 8 -->
+    <line x1="480" y1="540" x2="162" y2="540" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+    <text x="320" y="515" text-anchor="middle">8. yammr checks the signature, starts a session</text>
+    <text x="320" y="531" text-anchor="middle">(cookie), and sends you to /dashboard</text>
+  </g>
+
+  <text x="480" y="574" text-anchor="middle" font-size="12" fill="#475569">Your password only ever goes to Globus and your institution. The client secret only ever goes from yammr to Globus.</text>
+</svg>

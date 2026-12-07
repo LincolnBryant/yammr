@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>yammr setup guide</title>
+  <style>
+
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+
+ul.task-list[class]{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+font-size: inherit;
+width: 0.8em;
+margin: 0 0.8em 0.2em -1.6em;
+vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+  <style type="text/css">:root {
+--bg: #ffffff; --fg: #1f2933; --muted: #52606d; --line: #d9e2ec;
+--panel: #f5f7fa; --code-bg: #f0f4f8; --link: #0b5cad; --accent: #c2410c;
+--note-bg: #fff8eb; --note-line: #f59e0b;
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #14181d; --fg: #e4e7eb; --muted: #9aa5b1; --line: #323f4b;
+--panel: #1b2128; --code-bg: #1f2730; --link: #7cc0ff; --accent: #fb923c;
+--note-bg: #2a2314; --note-line: #b7791f;
+}
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body {
+margin: 0; background: var(--bg); color: var(--fg);
+font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+main, body > :not(nav):not(script) { max-width: 54rem; }
+body { padding: 2rem 2rem 4rem 21rem; }
+nav#TOC {
+position: fixed; top: 0; left: 0; bottom: 0; width: 19rem; overflow-y: auto;
+padding: 1.25rem 1rem 2rem; background: var(--panel); border-right: 1px solid var(--line);
+font-size: 0.875rem; line-height: 1.35;
+}
+nav#TOC::before { content: "yammr setup guide"; display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem; }
+nav#TOC ul { list-style: none; margin: 0; padding: 0; }
+nav#TOC > ul > li > ul > li { margin: 0.45rem 0; }
+nav#TOC > ul > li > a { display: none; }
+nav#TOC ul ul ul { display: none; }
+nav#TOC a { color: var(--fg); text-decoration: none; display: block; padding: 0.15rem 0.4rem; border-radius: 4px; }
+nav#TOC a:hover { background: var(--line); }
+
+#contents, #contents + ol { display: none; }
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-size: 1.45rem; margin: 2.75rem 0 0.75rem; padding-top: 0.5rem; }
+h3 { font-size: 1.12rem; margin: 2rem 0 0.5rem; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 0; }
+a { color: var(--link); }
+p, ul, ol, table, pre, blockquote { margin: 0 0 1rem; }
+li { margin: 0.25rem 0; }
+img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+code { font: 0.875em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; overflow-wrap: normal; white-space: pre; }
+button.copy {
+position: absolute; top: 0.4rem; right: 0.4rem; font: inherit; font-size: 0.75rem;
+padding: 0.15rem 0.55rem; border: 1px solid var(--line); border-radius: 5px;
+background: var(--bg); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.15s;
+}
+pre:hover button.copy, button.copy:focus { opacity: 1; }
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; font-size: 0.925rem; }
+th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+blockquote { background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; }
+blockquote > :last-child { margin-bottom: 0; }
+ul.task-list { list-style: none; padding-left: 0.25rem; }
+ul.task-list input { margin-right: 0.5rem; }
+@media (max-width: 60rem) {
+body { padding: 1rem; }
+nav#TOC { position: static; width: auto; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 1.5rem; }
+}
+@media print {
+body { padding: 0; font-size: 11pt; }
+nav#TOC, button.copy { display: none; }
+#contents, #contents + ol { display: block; }
+pre { white-space: pre-wrap; } pre code { white-space: pre-wrap; }
+h2 { break-after: avoid; } pre, table, img { break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+}
+nav#TOC a[href="#contents"] { display: none; }
+</style>
+</head>
+<body>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#yammr-setup-guide-globus-sign-in-an-aws-front-end-and-kimi-k3-on-amd-gpus" id="toc-yammr-setup-guide-globus-sign-in-an-aws-front-end-and-kimi-k3-on-amd-gpus">yammr
+setup guide: Globus sign-in, an AWS front end, and Kimi-K3 on AMD
+GPUs</a>
+<ul>
+<li><a href="#contents" id="toc-contents">Contents</a></li>
+<li><a href="#1-what-you-are-building" id="toc-1-what-you-are-building">1. What you are building</a></li>
+<li><a href="#2-background-how-the-pieces-work" id="toc-2-background-how-the-pieces-work">2. Background: how the pieces
+work</a></li>
+<li><a href="#3-before-you-start" id="toc-3-before-you-start">3. Before
+you start</a></li>
+<li><a href="#4-set-up-the-aws-host" id="toc-4-set-up-the-aws-host">4.
+Set up the AWS host</a></li>
+<li><a href="#5-register-yammr-with-globus" id="toc-5-register-yammr-with-globus">5. Register yammr with
+Globus</a></li>
+<li><a href="#6-install-erlang-and-build-yammr" id="toc-6-install-erlang-and-build-yammr">6. Install Erlang and build
+yammr</a></li>
+<li><a href="#7-configure-yammr" id="toc-7-configure-yammr">7. Configure
+yammr</a></li>
+<li><a href="#8-run-yammr-as-a-service" id="toc-8-run-yammr-as-a-service">8. Run yammr as a service</a></li>
+<li><a href="#9-https-with-nginx-and-certbot" id="toc-9-https-with-nginx-and-certbot">9. HTTPS with nginx and
+certbot</a></li>
+<li><a href="#10-gpu-node-serve-kimi-k3-with-vllm" id="toc-10-gpu-node-serve-kimi-k3-with-vllm">10. GPU node: serve Kimi-K3
+with vLLM</a></li>
+<li><a href="#11-connect-the-two-with-a-reverse-ssh-tunnel" id="toc-11-connect-the-two-with-a-reverse-ssh-tunnel">11. Connect the
+two with a reverse SSH tunnel</a></li>
+<li><a href="#12-first-sign-in-and-first-request" id="toc-12-first-sign-in-and-first-request">12. First sign-in and first
+request</a></li>
+<li><a href="#13-operating-the-service" id="toc-13-operating-the-service">13. Operating the service</a></li>
+<li><a href="#14-troubleshooting" id="toc-14-troubleshooting">14.
+Troubleshooting</a></li>
+<li><a href="#15-security-checklist-and-known-limitations" id="toc-15-security-checklist-and-known-limitations">15. Security
+checklist and known limitations</a></li>
+<li><a href="#16-validation-checklist" id="toc-16-validation-checklist">16. Validation checklist</a></li>
+<li><a href="#17-references" id="toc-17-references">17.
+References</a></li>
+<li><a href="#18-appendix-a-try-sign-in-on-your-laptop-first" id="toc-18-appendix-a-try-sign-in-on-your-laptop-first">18. Appendix A:
+try sign-in on your laptop first</a></li>
+<li><a href="#19-appendix-b-what-changes-on-newer-yammr-branches" id="toc-19-appendix-b-what-changes-on-newer-yammr-branches">19. Appendix
+B: what changes on newer yammr branches</a></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="yammr-setup-guide-globus-sign-in-an-aws-front-end-and-kimi-k3-on-amd-gpus">yammr
+setup guide: Globus sign-in, an AWS front end, and Kimi-K3 on AMD
+GPUs</h1>
+<p>This guide takes you from nothing to a working service where people
+at your institution sign in with Globus, get a personal API token, and
+use it to talk to a Kimi-K3 model running on your own 8-GPU AMD
+machine.</p>
+<p>It is written for someone who has used a Linux command line but has
+not set up a web service, single sign-on, or a model server before.
+Every step says which machine to type on, gives the command, and tells
+you what you should see.</p>
+<p><strong>How much of this has been tested.</strong> yammr itself was
+built and exercised on a laptop while writing this guide (start-up, the
+redirect to Globus, API tokens, relaying and streaming to a stand-in
+model server, shutdown). Nothing here has yet been run on the real AWS
+host, the real GPU node, or with a real Globus login. Each section
+carries one of two labels:</p>
+<ul>
+<li><strong>Status: tested on a laptop build</strong> — the yammr
+behaviour described was observed.</li>
+<li><strong>Status: not yet run</strong> — written from documentation
+and source code; expect to adjust details.</li>
+</ul>
+<p><a href="#16-validation-checklist">Section 16</a> collects the
+not-yet-run steps into a checklist.</p>
+<h2 id="contents">Contents</h2>
+<ol type="1">
+<li><a href="#1-what-you-are-building">What you are building</a></li>
+<li><a href="#2-background-how-the-pieces-work">Background: how the
+pieces work</a></li>
+<li><a href="#3-before-you-start">Before you start</a></li>
+<li><a href="#4-set-up-the-aws-host">Set up the AWS host</a></li>
+<li><a href="#5-register-yammr-with-globus">Register yammr with
+Globus</a></li>
+<li><a href="#6-install-erlang-and-build-yammr">Install Erlang and build
+yammr</a></li>
+<li><a href="#7-configure-yammr">Configure yammr</a></li>
+<li><a href="#8-run-yammr-as-a-service">Run yammr as a service</a></li>
+<li><a href="#9-https-with-nginx-and-certbot">HTTPS with nginx and
+certbot</a></li>
+<li><a href="#10-gpu-node-serve-kimi-k3-with-vllm">GPU node: serve
+Kimi-K3 with vLLM</a></li>
+<li><a href="#11-connect-the-two-with-a-reverse-ssh-tunnel">Connect the
+two with a reverse SSH tunnel</a></li>
+<li><a href="#12-first-sign-in-and-first-request">First sign-in and
+first request</a></li>
+<li><a href="#13-operating-the-service">Operating the service</a></li>
+<li><a href="#14-troubleshooting">Troubleshooting</a></li>
+<li><a href="#15-security-checklist-and-known-limitations">Security
+checklist and known limitations</a></li>
+<li><a href="#16-validation-checklist">Validation checklist</a></li>
+<li><a href="#17-references">References</a></li>
+<li><a href="#18-appendix-a-try-sign-in-on-your-laptop-first">Appendix
+A: try sign-in on your laptop first</a></li>
+<li><a href="#19-appendix-b-what-changes-on-newer-yammr-branches">Appendix B:
+what changes on newer yammr branches</a></li>
+</ol>
+<hr />
+<h2 id="1-what-you-are-building">1. What you are building</h2>
+<p><img role="img" aria-label="Overall architecture: users reach nginx on the AWS host, which passes requests to yammr; yammr checks sign-in with Globus and forwards model requests through an SSH tunnel to vLLM on the GPU node" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNTIwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgJ1NlZ29lIFVJJywgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiI+CiAgPHRpdGxlIGlkPSJ0Ij5PdmVyYWxsIGFyY2hpdGVjdHVyZTwvdGl0bGU+CiAgPGRlc2MgaWQ9ImQiPlVzZXJzIHJlYWNoIG5naW54IG9uIGFuIEFXUyBob3N0IG92ZXIgSFRUUFMuIG5naW54IHBhc3NlcyByZXF1ZXN0cyB0byB5YW1tci4geWFtbXIgY2hlY2tzIHNpZ24taW4gd2l0aCBHbG9idXMgQXV0aCBhbmQgZm9yd2FyZHMgbW9kZWwgcmVxdWVzdHMgdGhyb3VnaCBhIHJldmVyc2UgU1NIIHR1bm5lbCB0byB2TExNIG9uIGFuIGluLWhvdXNlIEdQVSBub2RlLjwvZGVzYz4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImEiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPjxwYXRoIGQ9Ik0wIDBMMTAgNUwwIDEweiIgZmlsbD0iIzMzNDE1NSIvPjwvbWFya2VyPgogICAgPG1hcmtlciBpZD0iZyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTTAgMEwxMCA1TDAgMTB6IiBmaWxsPSIjMGY3NjZlIi8+PC9tYXJrZXI+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNTIwIiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiLz4KCiAgPCEtLSB1c2VycyAtLT4KICA8cmVjdCB4PSIzMCIgeT0iNjAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMTUwIiByeD0iOCIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjOTRhM2I4Ii8+CiAgPHRleHQgeD0iMTE1IiB5PSI4NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMTcyYSI+UGVvcGxlIGFuZCBwcm9ncmFtczwvdGV4dD4KICA8cmVjdCB4PSI1MCIgeT0iMTAyIiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjM4IiByeD0iNiIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjY2JkNWUxIi8+CiAgPHRleHQgeD0iMTE1IiB5PSIxMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMwZjE3MmEiPldlYiBicm93c2VyPC90ZXh0PgogIDxyZWN0IHg9IjUwIiB5PSIxNTIiIHdpZHRoPSIxMzAiIGhlaWdodD0iMzgiIHJ4PSI2IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNjYmQ1ZTEiLz4KICA8dGV4dCB4PSIxMTUiIHk9IjE3NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMyIgZmlsbD0iIzBmMTcyYSI+QVBJIGNsaWVudCAoY3VybCwgY29kZSk8L3RleHQ+CgogIDwhLS0gZ2xvYnVzIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIzMDAiIHdpZHRoPSIxNzAiIGhlaWdodD0iOTAiIHJ4PSI4IiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMzYjgyZjYiLz4KICA8dGV4dCB4PSIxMTUiIHk9IjMzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzFlM2E4YSI+R2xvYnVzIEF1dGg8L3RleHQ+CiAgPHRleHQgeD0iMTE1IiB5PSIzNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxZTNhOGEiPmF1dGguZ2xvYnVzLm9yZzwvdGV4dD4KICA8dGV4dCB4PSIxMTUiIHk9IjM3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzFlM2E4YSI+Y2hlY2tzIHdobyB5b3UgYXJlPC90ZXh0PgoKICA8IS0tIGF3cyAtLT4KICA8cmVjdCB4PSIyNzAiIHk9IjMwIiB3aWR0aD0iMzMwIiBoZWlnaHQ9IjQ2MCIgcng9IjEwIiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNlYTU4MGMiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIvPgogIDx0ZXh0IHg9IjI4NSIgeT0iNTQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiM5YTM0MTIiPkFXUyBob3N0IChBbWF6b24gTGludXggMjAyMyk8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSI3MiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzlhMzQxMiI+cHVibGljIG5hbWU6IHlhbW1yLmV4YW1wbGUub3JnPC90ZXh0PgoKICA8cmVjdCB4PSIzMDAiIHk9Ijk2IiB3aWR0aD0iMjcwIiBoZWlnaHQ9Ijc4IiByeD0iOCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMzM0MTU1Ii8+CiAgPHRleHQgeD0iNDM1IiB5PSIxMjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwZjE3MmEiPm5naW54PC90ZXh0PgogIDx0ZXh0IHg9IjQzNSIgeT0iMTQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5wb3J0cyA4MCBhbmQgNDQzLCBob2xkcyB0aGUgVExTIGNlcnRpZmljYXRlPC90ZXh0PgogIDx0ZXh0IHg9IjQzNSIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij4oY2VydGlmaWNhdGUgZnJvbSBMZXQncyBFbmNyeXB0IHZpYSBjZXJ0Ym90KTwvdGV4dD4KCiAgPHJlY3QgeD0iMzAwIiB5PSIyMjIiIHdpZHRoPSIyNzAiIGhlaWdodD0iOTIiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzMzQxNTUiLz4KICA8dGV4dCB4PSI0MzUiIHk9IjI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMTcyYSI+eWFtbXI8L3RleHQ+CiAgPHRleHQgeD0iNDM1IiB5PSIyNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPnBvcnQgNDQzNCwgcGxhaW4gSFRUUCwgbG9jYWwgb25seTwvdGV4dD4KICA8dGV4dCB4PSI0MzUiIHk9IjI4NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+c2lnbi1pbiBwYWdlcywgQVBJIHRva2VucywgcmVsYXkgdG8gdGhlIG1vZGVsPC90ZXh0PgogIDx0ZXh0IHg9IjQzNSIgeT0iMzA0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij50b2tlbiBzdG9yZTogL3Zhci9saWIveWFtbXI8L3RleHQ+CgogIDxyZWN0IHg9IjMwMCIgeT0iMzcyIiB3aWR0aD0iMjcwIiBoZWlnaHQ9Ijc4IiByeD0iOCIgZmlsbD0iI2YwZmRmYSIgc3Ryb2tlPSIjMGY3NjZlIi8+CiAgPHRleHQgeD0iNDM1IiB5PSIzOTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxMzRlNGEiPlR1bm5lbCBlbmQ6IDEyNy4wLjAuMTozMDAwMDwvdGV4dD4KICA8dGV4dCB4PSI0MzUiIHk9IjQxOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzEzNGU0YSI+b3BlbmVkIGJ5IHNzaGQgZm9yIHRoZSBHUFUgbm9kZSdzPC90ZXh0PgogIDx0ZXh0IHg9IjQzNSIgeT0iNDM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMTM0ZTRhIj5pbmNvbWluZyBTU0ggY29ubmVjdGlvbjwvdGV4dD4KCiAgPCEtLSBncHUgLS0+CiAgPHJlY3QgeD0iNjcwIiB5PSIzMCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSI0NjAiIHJ4PSIxMCIgZmlsbD0iI2Y1ZjNmZiIgc3Ryb2tlPSIjN2MzYWVkIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiLz4KICA8dGV4dCB4PSI2ODUiIHk9IjU0IiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjNWIyMWI2Ij5Jbi1ob3VzZSBHUFUgbm9kZTwvdGV4dD4KICA8dGV4dCB4PSI2ODUiIHk9IjcyIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNWIyMWI2Ij5iZWhpbmQgeW91ciBzaXRlIGZpcmV3YWxsPC90ZXh0PgoKICA8cmVjdCB4PSI2OTUiIHk9IjExMCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSI2NCIgcng9IjgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzMzNDE1NSIvPgogIDx0ZXh0IHg9IjgwMCIgeT0iMTM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGYxNzJhIj44IHggQU1EIE1JMzU1WDwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjE1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+Uk9DbSBkcml2ZXIgYW5kIGxpYnJhcmllczwvdGV4dD4KCiAgPHJlY3QgeD0iNjk1IiB5PSIyMjIiIHdpZHRoPSIyMTAiIGhlaWdodD0iOTIiIHJ4PSI4IiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMzMzQxNTUiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMTcyYSI+dkxMTSAoY29udGFpbmVyKTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+c2VydmVzIEtpbWktSzM8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSIyODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPk9wZW5BSS1jb21wYXRpYmxlIEFQSTwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjMwNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+MTI3LjAuMC4xOjgwMDA8L3RleHQ+CgogIDxyZWN0IHg9IjY5NSIgeT0iMzcyIiB3aWR0aD0iMjEwIiBoZWlnaHQ9Ijc4IiByeD0iOCIgZmlsbD0iI2YwZmRmYSIgc3Ryb2tlPSIjMGY3NjZlIi8+CiAgPHRleHQgeD0iODAwIiB5PSIzOTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMxMzRlNGEiPmF1dG9zc2g8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSI0MTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxMzRlNGEiPmRpYWxzIG91dCB0byB0aGUgQVdTIGhvc3Q8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSI0MzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxMzRlNGEiPmFuZCBrZWVwcyB0aGUgdHVubmVsIHVwPC90ZXh0PgoKICA8IS0tIGFycm93cyAtLT4KICA8bGluZSB4MT0iMjAwIiB5MT0iMTM1IiB4Mj0iMjk4IiB5Mj0iMTM1IiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgogIDx0ZXh0IHg9IjI0OSIgeT0iMTI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5IVFRQUyA0NDM8L3RleHQ+CgogIDxsaW5lIHgxPSI0MzUiIHkxPSIxNzQiIHgyPSI0MzUiIHkyPSIyMjAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgPHRleHQgeD0iNDQ1IiB5PSIyMDIiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPkhUVFAgNDQzNDwvdGV4dD4KCiAgPGxpbmUgeDE9IjQzNSIgeTE9IjMxNCIgeDI9IjQzNSIgeTI9IjM3MCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICA8dGV4dCB4PSI0NDUiIHk9IjM0NyIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+SFRUUCAzMDAwMDwvdGV4dD4KCiAgPGxpbmUgeDE9IjMwMCIgeTE9IjI5MCIgeDI9IjIwMiIgeTI9IjMzNSIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiIG1hcmtlci1zdGFydD0idXJsKCNhKSIvPgogIDx0ZXh0IHg9IjIzNiIgeT0iMjk2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMWUzYThhIj5PSURDPC90ZXh0PgoKICA8bGluZSB4MT0iMTE1IiB5MT0iMjEwIiB4Mj0iMTE1IiB5Mj0iMjk4IiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgPHRleHQgeD0iMTIzIiB5PSIyNTgiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxZTNhOGEiPnNpZ24taW4gcGFnZTwvdGV4dD4KCiAgPGxpbmUgeDE9IjY5MyIgeTE9IjQxMSIgeDI9IjU3MiIgeTI9IjQxMSIgc3Ryb2tlPSIjMGY3NjZlIiBzdHJva2Utd2lkdGg9IjIuNSIgbWFya2VyLWVuZD0idXJsKCNnKSIvPgogIDx0ZXh0IHg9IjYzNCIgeT0iNDAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMTM0ZTRhIj5TU0ggMjI8L3RleHQ+CiAgPHRleHQgeD0iNjM0IiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMxMzRlNGEiPihvdXRib3VuZCk8L3RleHQ+CgogIDxsaW5lIHgxPSI4MDAiIHkxPSIzNzIiIHgyPSI4MDAiIHkyPSIzMTYiIHN0cm9rZT0iIzBmNzY2ZSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2cpIi8+CiAgPHRleHQgeD0iODEwIiB5PSIzNDkiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxMzRlNGEiPkhUVFAgODAwMDwvdGV4dD4KCiAgPGxpbmUgeDE9IjgwMCIgeTE9IjIyMiIgeDI9IjgwMCIgeTI9IjE3NiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KCiAgPHRleHQgeD0iNDgwIiB5PSI1MDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM0NzU1NjkiPlNvbGlkIGJveGVzIGFyZSBwcm9ncmFtcyB5b3UgaW5zdGFsbC4gRGFzaGVkIG91dGxpbmVzIGFyZSBtYWNoaW5lcy4gVGhlIGdyZWVuIHBhdGggaXMgdGhlIHR1bm5lbC48L3RleHQ+Cjwvc3ZnPgo=" alt="Overall architecture: users reach nginx on the AWS host, which passes requests to yammr; yammr checks sign-in with Globus and forwards model requests through an SSH tunnel to vLLM on the GPU node" /></p>
+<p>There are three machines:</p>
+<table>
+<thead>
+<tr>
+<th>Label used in this guide</th>
+<th>What it is</th>
+<th>What runs there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>[laptop]</strong></td>
+<td>Your own computer</td>
+<td>A browser and a terminal</td>
+</tr>
+<tr>
+<td><strong>[AWS host]</strong></td>
+<td>A small Amazon EC2 virtual machine running Amazon Linux 2023,
+reachable from the internet</td>
+<td>nginx, yammr</td>
+</tr>
+<tr>
+<td><strong>[GPU node]</strong></td>
+<td>Your in-house server with 8 AMD Instinct MI355X GPUs, not reachable
+from the internet</td>
+<td>vLLM serving Kimi-K3, and the tunnel client</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why split it this way?</strong> The GPU node stays behind
+your site firewall with no ports opened. The AWS host is the only
+machine exposed to the internet, and it holds no model and no GPUs. The
+GPU node connects <em>outward</em> to the AWS host and keeps that
+connection open; requests travel back down it.</p>
+<h3 id="words-used-in-this-guide">Words used in this guide</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LLM gateway</strong></td>
+<td>A program that sits between users and a model server. It decides who
+may use the model and passes their requests on. yammr is one.</td>
+</tr>
+<tr>
+<td><strong>OpenAI-compatible API</strong></td>
+<td>A widely copied way of talking to a model over HTTP (for example
+<code>POST /v1/chat/completions</code>). Most tools can use any server
+that speaks it. vLLM and yammr both do.</td>
+</tr>
+<tr>
+<td><strong>OIDC (OpenID Connect)</strong></td>
+<td>A standard that lets one website (&quot;sign in with ...&quot;) rely on
+another service to check who a person is.</td>
+</tr>
+<tr>
+<td><strong>Identity provider (IdP)</strong></td>
+<td>The service that checks who you are. Here it is Globus Auth, which
+in turn sends you to your institution&#39;s login page.</td>
+</tr>
+<tr>
+<td><strong>Client ID and client secret</strong></td>
+<td>A username and password for <em>yammr itself</em>, issued by Globus
+when you register the application. The secret must be kept private.</td>
+</tr>
+<tr>
+<td><strong>Redirect URI</strong></td>
+<td>The exact web address Globus sends the browser back to after login.
+Globus refuses any address you have not registered. Also called a
+callback URL.</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>A named piece of information the application asks for at sign-in,
+such as <code>email</code>.</td>
+</tr>
+<tr>
+<td><strong>API token</strong></td>
+<td>A long random string (starts with <code>yk_</code>) that a program
+sends with each request to prove which user it acts for. yammr issues
+these.</td>
+</tr>
+<tr>
+<td><strong>TLS / HTTPS</strong></td>
+<td>Encryption for web traffic. Needs a certificate, which you get free
+from Let&#39;s Encrypt.</td>
+</tr>
+<tr>
+<td><strong>Reverse proxy</strong></td>
+<td>A web server that accepts connections from the internet and passes
+them to another program on the same machine. nginx plays this role.</td>
+</tr>
+<tr>
+<td><strong>Reverse SSH tunnel</strong></td>
+<td>An SSH connection opened <em>from</em> a protected machine
+<em>to</em> a public one, which the public machine can then use to reach
+back in.</td>
+</tr>
+<tr>
+<td><strong>ROCm</strong></td>
+<td>AMD&#39;s GPU software stack (the counterpart of NVIDIA&#39;s CUDA).</td>
+</tr>
+<tr>
+<td><strong>vLLM</strong></td>
+<td>An open-source model server that loads a model onto GPUs and offers
+an OpenAI-compatible API.</td>
+</tr>
+<tr>
+<td><strong>systemd</strong></td>
+<td>The Linux component that starts programs at boot and restarts them
+if they stop. A program it manages is called a <em>service</em> and is
+described by a <em>unit file</em>.</td>
+</tr>
+<tr>
+<td><strong>Security group</strong></td>
+<td>AWS&#39;s firewall around a virtual machine.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="placeholders">Placeholders</h3>
+<p>Replace these wherever they appear:</p>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Replace with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yammr.example.org</code></td>
+<td>The public DNS name you choose for the service</td>
+</tr>
+<tr>
+<td><code>you@example.org</code></td>
+<td>Your email address</td>
+</tr>
+<tr>
+<td><code>AWS_PUBLIC_IP</code></td>
+<td>The Elastic IP address of the AWS host</td>
+</tr>
+<tr>
+<td><code>YOUR_CLIENT_ID</code>, <code>YOUR_CLIENT_SECRET</code></td>
+<td>The values Globus gives you in <a href="#5-register-yammr-with-globus">section 5</a></td>
+</tr>
+<tr>
+<td><code>UPSTREAM_API_KEY</code></td>
+<td>A random key you generate in <a href="#10-gpu-node-serve-kimi-k3-with-vllm">section 10</a></td>
+</tr>
+<tr>
+<td><code>YAMMR_REPO_URL</code></td>
+<td>The Git address of the yammr copy that contains this guide</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-background-how-the-pieces-work">2. Background: how the pieces
+work</h2>
+<p>You can skip this section and come back to it when something does not
+behave as expected.</p>
+<h3 id="what-yammr-does-and-does-not-do">What yammr does and does not
+do</h3>
+<p>yammr has two jobs.</p>
+<ol type="1">
+<li><strong>A small website.</strong> People sign in, press a button to
+generate an API token, and see example commands for using it.</li>
+<li><strong>A relay.</strong> Programs send requests to
+<code>/v1/...</code> with their API token. yammr checks the token,
+replaces it with the model server&#39;s own key, and passes the request to
+the model server.</li>
+</ol>
+<p>It is early-stage software (its own README calls it &quot;prototype-level
+code&quot;). In the version this guide uses it has one model server behind
+it, no usage limits, no usage accounting, and no administrator screen.
+The usage numbers on the dashboard are placeholders. <a href="#15-security-checklist-and-known-limitations">Section 15</a> lists
+what that means for you.</p>
+<h3 id="how-sign-in-works">How sign-in works</h3>
+<p><img role="img" aria-label="Sign-in sequence between the browser, yammr, and Globus Auth" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgNjAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgJ1NlZ29lIFVJJywgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiI+CiAgPHRpdGxlIGlkPSJ0Ij5PSURDIHNpZ24taW4gc2VxdWVuY2U8L3RpdGxlPgogIDxkZXNjIGlkPSJkIj5TZXF1ZW5jZSBvZiBtZXNzYWdlcyBiZXR3ZWVuIHRoZSBicm93c2VyLCB5YW1tciwgYW5kIEdsb2J1cyBBdXRoIGR1cmluZyBzaWduLWluLCBpbiBlaWdodCBzdGVwcy48L2Rlc2M+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjkiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI3IiBtYXJrZXJIZWlnaHQ9IjciIG9yaWVudD0iYXV0byI+PHBhdGggZD0iTTAgMEwxMCA1TDAgMTB6IiBmaWxsPSIjMzM0MTU1Ii8+PC9tYXJrZXI+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5NjAiIGhlaWdodD0iNjAwIiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiLz4KCiAgPCEtLSBhY3RvcnMgLS0+CiAgPHJlY3QgeD0iNzAiIHk9IjI0IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjQ0IiByeD0iOCIgZmlsbD0iI2Y4ZmFmYyIgc3Ryb2tlPSIjOTRhM2I4Ii8+CiAgPHRleHQgeD0iMTYwIiB5PSI1MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMTcyYSI+WW91ciBicm93c2VyPC90ZXh0PgogIDxyZWN0IHg9IjM5MCIgeT0iMjQiIHdpZHRoPSIxODAiIGhlaWdodD0iNDQiIHJ4PSI4IiBmaWxsPSIjZmZmN2VkIiBzdHJva2U9IiNlYTU4MGMiLz4KICA8dGV4dCB4PSI0ODAiIHk9IjUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjOWEzNDEyIj55YW1tciAoQVdTIGhvc3QpPC90ZXh0PgogIDxyZWN0IHg9IjcxMCIgeT0iMjQiIHdpZHRoPSIxODAiIGhlaWdodD0iNDQiIHJ4PSI4IiBmaWxsPSIjZWZmNmZmIiBzdHJva2U9IiMzYjgyZjYiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjUxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMWUzYThhIj5HbG9idXMgQXV0aDwvdGV4dD4KCiAgPGxpbmUgeDE9IjE2MCIgeTE9IjY4IiB4Mj0iMTYwIiB5Mj0iNTgwIiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS1kYXNoYXJyYXk9IjQgNCIvPgogIDxsaW5lIHgxPSI0ODAiIHkxPSI2OCIgeDI9IjQ4MCIgeTI9IjU4MCIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2UtZGFzaGFycmF5PSI0IDQiLz4KICA8bGluZSB4MT0iODAwIiB5MT0iNjgiIHgyPSI4MDAiIHkyPSI1ODAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+CgogIDxnIGZvbnQtc2l6ZT0iMTMiIGZpbGw9IiMwZjE3MmEiPgogICAgPCEtLSAxIC0tPgogICAgPGxpbmUgeDE9IjE2MCIgeTE9IjExMiIgeDI9IjQ3OCIgeTI9IjExMiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICAgIDx0ZXh0IHg9IjMyMCIgeT0iMTAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4xLiBDbGljayAic2lnbiBpbiI6IEdFVCAveWFtbXIvYXV0aC9sb2dpbjwvdGV4dD4KCiAgICA8IS0tIDIgLS0+CiAgICA8bGluZSB4MT0iNDgwIiB5MT0iMTcyIiB4Mj0iMTYyIiB5Mj0iMTcyIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgogICAgPHRleHQgeD0iMzIwIiB5PSIxNDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjIuIFJlZGlyZWN0IHRvIEdsb2J1cywgY2FycnlpbmcgY2xpZW50IElELCByZWRpcmVjdCBVUkksPC90ZXh0PgogICAgPHRleHQgeD0iMzIwIiB5PSIxNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPnNjb3BlcywgYW5kIGEgb25lLXRpbWUgInN0YXRlIi4gU2V0cyBhIHNob3J0LWxpdmVkIGNvb2tpZS48L3RleHQ+CgogICAgPCEtLSAzIC0tPgogICAgPGxpbmUgeDE9IjE2MCIgeTE9IjIyMiIgeDI9Ijc5OCIgeTI9IjIyMiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICAgIDx0ZXh0IHg9IjQ4MCIgeT0iMjEzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4zLiBCcm93c2VyIG9wZW5zIGF1dGguZ2xvYnVzLm9yZy92Mi9vYXV0aDIvYXV0aG9yaXplPC90ZXh0PgoKICAgIDwhLS0gNCAtLT4KICAgIDxyZWN0IHg9IjYyMCIgeT0iMjQ0IiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iI2VmZjZmZiIgc3Ryb2tlPSIjM2I4MmY2Ii8+CiAgICA8dGV4dCB4PSI3NjUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFlM2E4YSI+NC4gWW91IGxvZyBpbiB3aXRoIHlvdXIgaW5zdGl0dXRpb24gYW5kPC90ZXh0PgogICAgPHRleHQgeD0iNzY1IiB5PSIyODMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxZTNhOGEiPmFncmVlIHRvIHNoYXJlIG5hbWUgYW5kIGVtYWlsPC90ZXh0PgoKICAgIDwhLS0gNSAtLT4KICAgIDxsaW5lIHgxPSI4MDAiIHkxPSIzNDAiIHgyPSIxNjIiIHkyPSIzNDAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8dGV4dCB4PSI0ODAiIHk9IjMzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NS4gUmVkaXJlY3QgYmFjayB0byB0aGUgcmVnaXN0ZXJlZCByZWRpcmVjdCBVUkkgd2l0aCBhIG9uZS10aW1lICJjb2RlIjwvdGV4dD4KCiAgICA8IS0tIDYgLS0+CiAgICA8bGluZSB4MT0iMTYwIiB5MT0iMzkwIiB4Mj0iNDc4IiB5Mj0iMzkwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgogICAgPHRleHQgeD0iMzIwIiB5PSIzODEiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjYuIEdFVCAveWFtbXIvYXV0aC9jYWxsYmFjaz9jb2RlPS4uLiZhbXA7c3RhdGU9Li4uPC90ZXh0PgoKICAgIDwhLS0gNyAtLT4KICAgIDxsaW5lIHgxPSI0ODAiIHkxPSI0NDAiIHgyPSI3OTgiIHkyPSI0NDAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8dGV4dCB4PSI2NDAiIHk9IjQzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Ny4gQ29kZSArIGNsaWVudCBzZWNyZXQgKHNlcnZlciB0byBzZXJ2ZXIpPC90ZXh0PgogICAgPGxpbmUgeDE9IjgwMCIgeTE9IjQ4NCIgeDI9IjQ4MiIgeTI9IjQ4NCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICAgIDx0ZXh0IHg9IjY0MCIgeT0iNDc1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JRCB0b2tlbjogc2lnbmVkIHByb29mIG9mIG5hbWUgYW5kIGVtYWlsPC90ZXh0PgoKICAgIDwhLS0gOCAtLT4KICAgIDxsaW5lIHgxPSI0ODAiIHkxPSI1NDAiIHgyPSIxNjIiIHkyPSI1NDAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8dGV4dCB4PSIzMjAiIHk9IjUxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+OC4geWFtbXIgY2hlY2tzIHRoZSBzaWduYXR1cmUsIHN0YXJ0cyBhIHNlc3Npb248L3RleHQ+CiAgICA8dGV4dCB4PSIzMjAiIHk9IjUzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+KGNvb2tpZSksIGFuZCBzZW5kcyB5b3UgdG8gL2Rhc2hib2FyZDwvdGV4dD4KICA8L2c+CgogIDx0ZXh0IHg9IjQ4MCIgeT0iNTc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNDc1NTY5Ij5Zb3VyIHBhc3N3b3JkIG9ubHkgZXZlciBnb2VzIHRvIEdsb2J1cyBhbmQgeW91ciBpbnN0aXR1dGlvbi4gVGhlIGNsaWVudCBzZWNyZXQgb25seSBldmVyIGdvZXMgZnJvbSB5YW1tciB0byBHbG9idXMuPC90ZXh0Pgo8L3N2Zz4K" alt="Sign-in sequence between the browser, yammr, and Globus Auth" /></p>
+<p>The important points:</p>
+<ul>
+<li>yammr never sees anyone&#39;s password. The browser is sent to Globus,
+which sends it on to the institution&#39;s own login page.</li>
+<li>Globus will only send the browser back to a <strong>redirect
+URI</strong> you registered in advance. For this deployment that is
+<code>https://yammr.example.org/yammr/auth/callback</code>. It must
+match exactly: same <code>https</code>, same name, same path, no extra
+<code>/</code> at the end.</li>
+<li>In step 7 yammr proves to Globus that it is the registered
+application by sending the <strong>client secret</strong>. That happens
+directly between the AWS host and Globus, never through the
+browser.</li>
+<li>Globus insists that redirect URIs use HTTPS (the only exception is
+<code>http://localhost</code>, for testing). This is why the AWS host
+needs a real DNS name and a certificate.</li>
+</ul>
+<p>After sign-in, the browser holds a session cookie valid for 8 hours.
+Sessions are kept in memory, so restarting yammr signs everyone out of
+the website. API tokens are stored on disk and keep working.</p>
+<h3 id="how-an-api-request-travels">How an API request travels</h3>
+<p><img role="img" aria-label="Path of one API request from the client through nginx, yammr, and the SSH tunnel to vLLM, and back" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NjAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwgJ1NlZ29lIFVJJywgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiI+CiAgPHRpdGxlIGlkPSJ0Ij5QYXRoIG9mIG9uZSBBUEkgcmVxdWVzdDwvdGl0bGU+CiAgPGRlc2MgaWQ9ImQiPkFuIEFQSSByZXF1ZXN0IHBhc3NlcyBmcm9tIHRoZSBjbGllbnQgdG8gbmdpbngsIHRvIHlhbW1yLCB0aHJvdWdoIHRoZSBTU0ggdHVubmVsLCB0byB2TExNLCBhbmQgdGhlIGFuc3dlciBzdHJlYW1zIGJhY2sgdGhlIHNhbWUgd2F5LjwvZGVzYz4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImEiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iOSIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvIj48cGF0aCBkPSJNMCAwTDEwIDVMMCAxMHoiIGZpbGw9IiMzMzQxNTUiLz48L21hcmtlcj4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9Ijk2MCIgaGVpZ2h0PSIzMDAiIHJ4PSIxMCIgZmlsbD0iI2ZmZmZmZiIvPgoKICA8ZyBmb250LXNpemU9IjEzIiBmaWxsPSIjMGYxNzJhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KICAgIDxyZWN0IHg9IjIwIiB5PSI3MCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iIzk0YTNiOCIvPgogICAgPHRleHQgeD0iOTAiIHk9Ijk4IiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjE0Ij5BUEkgY2xpZW50PC90ZXh0PgogICAgPHRleHQgeD0iOTAiIHk9IjExOCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+c2VuZHMgaXRzIHlhbW1yPC90ZXh0PgogICAgPHRleHQgeD0iOTAiIHk9IjEzNCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+dG9rZW4gKHlrXy4uLik8L3RleHQ+CgogICAgPHJlY3QgeD0iMjE1IiB5PSI3MCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9IiNmZmY3ZWQiIHN0cm9rZT0iI2VhNTgwYyIvPgogICAgPHRleHQgeD0iMjg1IiB5PSI5OCIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1zaXplPSIxNCI+bmdpbng8L3RleHQ+CiAgICA8dGV4dCB4PSIyODUiIHk9IjExOCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+cmVtb3ZlcyBUTFMsPC90ZXh0PgogICAgPHRleHQgeD0iMjg1IiB5PSIxMzQiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPnBhc3NlcyBpdCBvbjwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MTAiIHk9IjcwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9Ijg0IiByeD0iOCIgZmlsbD0iI2ZmZjdlZCIgc3Ryb2tlPSIjZWE1ODBjIi8+CiAgICA8dGV4dCB4PSI0ODAiIHk9Ijk4IiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjE0Ij55YW1tcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ4MCIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5jaGVja3MgdGhlIHRva2VuLDwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ4MCIgeT0iMTM0IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5zd2FwcyBpbiB1cHN0cmVhbSBrZXk8L3RleHQ+CgogICAgPHJlY3QgeD0iNjA1IiB5PSI3MCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9IiNmMGZkZmEiIHN0cm9rZT0iIzBmNzY2ZSIvPgogICAgPHRleHQgeD0iNjc1IiB5PSI5OCIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1zaXplPSIxNCI+U1NIIHR1bm5lbDwvdGV4dD4KICAgIDx0ZXh0IHg9IjY3NSIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5lbmNyeXB0ZWQgbGluazwvdGV4dD4KICAgIDx0ZXh0IHg9IjY3NSIgeT0iMTM0IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5BV1MgdG8gR1BVIG5vZGU8L3RleHQ+CgogICAgPHJlY3QgeD0iODAwIiB5PSI3MCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI4NCIgcng9IjgiIGZpbGw9IiNmNWYzZmYiIHN0cm9rZT0iIzdjM2FlZCIvPgogICAgPHRleHQgeD0iODcwIiB5PSI5OCIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1zaXplPSIxNCI+dkxMTTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijg3MCIgeT0iMTE4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5ydW5zIEtpbWktSzM8L3RleHQ+CiAgICA8dGV4dCB4PSI4NzAiIHk9IjEzNCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+b24gdGhlIEdQVXM8L3RleHQ+CgogICAgPGxpbmUgeDE9IjE2MCIgeTE9IjEwMCIgeDI9IjIxMyIgeTI9IjEwMCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICAgIDxsaW5lIHgxPSIzNTUiIHkxPSIxMDAiIHgyPSI0MDgiIHkyPSIxMDAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8bGluZSB4MT0iNTUwIiB5MT0iMTAwIiB4Mj0iNjAzIiB5Mj0iMTAwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhKSIvPgogICAgPGxpbmUgeDE9Ijc0NSIgeTE9IjEwMCIgeDI9Ijc5OCIgeTI9IjEwMCIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KCiAgICA8bGluZSB4MT0iODAwIiB5MT0iMTMwIiB4Mj0iNzQ3IiB5Mj0iMTMwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8bGluZSB4MT0iNjA1IiB5MT0iMTMwIiB4Mj0iNTUyIiB5Mj0iMTMwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8bGluZSB4MT0iNDEwIiB5MT0iMTMwIiB4Mj0iMzU3IiB5Mj0iMTMwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CiAgICA8bGluZSB4MT0iMjE1IiB5MT0iMTMwIiB4Mj0iMTYyIiB5Mj0iMTMwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA0IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CgogICAgPHRleHQgeD0iMTg3IiB5PSIxODgiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPkhUVFBTIDo0NDM8L3RleHQ+CiAgICA8dGV4dCB4PSIzODIiIHk9IjE4OCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+SFRUUCA6NDQzNDwvdGV4dD4KICAgIDx0ZXh0IHg9IjU3NyIgeT0iMTg4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5IVFRQIDozMDAwMDwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc3MiIgeT0iMTg4IiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5IVFRQIDo4MDAwPC90ZXh0PgogICAgPHRleHQgeD0iMTg3IiB5PSIyMDYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPnB1YmxpYyBpbnRlcm5ldDwvdGV4dD4KICAgIDx0ZXh0IHg9IjM4MiIgeT0iMjA2IiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIj5pbnNpZGUgQVdTIGhvc3Q8L3RleHQ+CiAgICA8dGV4dCB4PSI1NzciIHk9IjIwNiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiI+aW5zaWRlIEFXUyBob3N0PC90ZXh0PgogICAgPHRleHQgeD0iNzcyIiB5PSIyMDYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NDc0OGIiPmluc2lkZSBHUFUgbm9kZTwvdGV4dD4KCiAgICA8dGV4dCB4PSI0ODAiIHk9IjI1MCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzQ3NTU2OSI+U29saWQgYXJyb3dzOiB0aGUgcmVxdWVzdC4gRGFzaGVkIGFycm93czogdGhlIGFuc3dlciwgc2VudCBiYWNrIHBpZWNlIGJ5IHBpZWNlIHdoZW4gc3RyZWFtaW5nIGlzIG9uLjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ4MCIgeT0iMjcwIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNDc1NTY5Ij5Pbmx5IFBPU1QgL3YxL2NoYXQvY29tcGxldGlvbnMsIC92MS9jb21wbGV0aW9ucywgL3YxL2VtYmVkZGluZ3MgYW5kIEdFVCAvdjEvbW9kZWxzIGFyZSBsZXQgdGhyb3VnaC48L3RleHQ+CiAgICA8dGV4dCB4PSI0ODAiIHk9IjQwIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNjAwIj5PbmUgQVBJIHJlcXVlc3QsIGVuZCB0byBlbmQ8L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="Path of one API request from the client through nginx, yammr, and the SSH tunnel to vLLM, and back" /></p>
+<p>Two different secrets are involved, and they are easy to confuse:</p>
+<table>
+<thead>
+<tr>
+<th>Secret</th>
+<th>Who holds it</th>
+<th>Who checks it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The user&#39;s yammr token (<code>yk_...</code>)</td>
+<td>Each user</td>
+<td>yammr</td>
+</tr>
+<tr>
+<td>The upstream key (<code>UPSTREAM_API_KEY</code>)</td>
+<td>yammr&#39;s config file, and vLLM</td>
+<td>vLLM</td>
+</tr>
+</tbody>
+</table>
+<p>Users never see the upstream key. If someone leaves, you revoke their
+yammr token; the upstream key does not change.</p>
+<h3 id="why-the-tunnel-is-opened-from-the-gpu-node">Why the tunnel is
+opened from the GPU node</h3>
+<p>Site firewalls normally block connections coming <em>in</em> but
+allow connections going <em>out</em>. So the GPU node opens an SSH
+connection to the AWS host and asks it: &quot;listen on your port 30000, and
+send anything that arrives there down this connection to my port 8000.&quot;
+yammr then talks to <code>127.0.0.1:30000</code> on the AWS host as if
+the model server were local. Nothing has to change on your site
+firewall, and the model server is never exposed to the internet.</p>
+<hr />
+<h2 id="3-before-you-start">3. Before you start</h2>
+<p>You need:</p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>An <strong>AWS account</strong> in
+which you can create an EC2 instance, a security group, and an Elastic
+IP.</label></li>
+<li><label><input type="checkbox"></input>A <strong>DNS name you
+control</strong>, where you can add an <code>A</code> record (for
+example <code>yammr.your-institution.edu</code>).</label></li>
+<li><label><input type="checkbox"></input>A <strong>Globus account</strong>
+linked to your institution, to register the application. If you have
+registered an application before, you can reuse the same Globus
+<em>project</em>.</label></li>
+<li><label><input type="checkbox"></input><strong>Administrator (sudo) access
+on the GPU node</strong>, or a cluster administrator who will run the
+steps in sections 10 and 11 with you. The node needs Docker, the AMD GPU
+driver, and about 2 TB of free fast disk.</label></li>
+<li><label><input type="checkbox"></input><strong>Outbound SSH (port 22)
+allowed</strong> from the GPU node to the internet. Test it later in <a href="#11-connect-the-two-with-a-reverse-ssh-tunnel">section
+11</a>.</label></li>
+<li><label><input type="checkbox"></input>A copy of <strong>yammr that
+includes this guide</strong>. The guide depends on a few changes that
+are not in the original project&#39;s <code>main</code> branch (see <a href="#6-install-erlang-and-build-yammr">section 6</a>).</label></li>
+</ul>
+<p><strong>Time.</strong> Allow two to three hours for the AWS host and
+yammr. The model download is about 1.56 TB: roughly 3.5 hours on a 1
+Gbit/s link, a day and a half on 100 Mbit/s. Start it early (<a href="#10-gpu-node-serve-kimi-k3-with-vllm">section 10</a>, &quot;Download
+the model&quot;) and do the AWS work while it runs.</p>
+<p><strong>A suggested order.</strong> Sections 4 to 9 give you a
+working website with sign-in, without any model behind it. Sections 10
+and 11 add the model. You can stop and check at the end of each.</p>
+<hr />
+<h2 id="4-set-up-the-aws-host">4. Set up the AWS host</h2>
+<p><strong>Status: not yet run.</strong> These are standard AWS console
+steps.</p>
+<h3 id="launch-the-instance">Launch the instance</h3>
+<p>In the AWS console, go to <strong>EC2 → Instances → Launch
+instances</strong> and choose:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td><code>yammr</code></td>
+<td></td>
+</tr>
+<tr>
+<td>AMI</td>
+<td>Amazon Linux 2023, 64-bit (x86)</td>
+<td>What this guide is written for</td>
+</tr>
+<tr>
+<td>Instance type</td>
+<td><code>t3.medium</code> (2 vCPU, 4 GB)</td>
+<td>Building Erlang needs the memory; yammr itself is light</td>
+</tr>
+<tr>
+<td>Key pair</td>
+<td>Create or pick one, and keep the <code>.pem</code> file</td>
+<td>This is how you log in</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>30 GB gp3</td>
+<td>Room for the Erlang build</td>
+</tr>
+</tbody>
+</table>
+<h3 id="security-group">Security group</h3>
+<p>Under <strong>Network settings</strong>, create a security group with
+exactly these inbound rules:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Port</th>
+<th>Source</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SSH</td>
+<td>22</td>
+<td>Your own IP address</td>
+<td>You, administering the machine</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>22</td>
+<td>The GPU node&#39;s public IP address</td>
+<td>The tunnel (add this in <a href="#11-connect-the-two-with-a-reverse-ssh-tunnel">section
+11</a>)</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>80</td>
+<td>0.0.0.0/0</td>
+<td>Certificate checks, and redirecting to HTTPS</td>
+</tr>
+<tr>
+<td>HTTPS</td>
+<td>443</td>
+<td>0.0.0.0/0</td>
+<td>The service</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Do not open port 4434.</strong> yammr listens on it without
+encryption, on every network interface. Only nginx, on the same machine,
+should reach it. The security group is what keeps it private.</p>
+</blockquote>
+<h3 id="a-fixed-address-and-a-dns-name">A fixed address and a DNS
+name</h3>
+<ol type="1">
+<li><p><strong>EC2 → Elastic IPs → Allocate Elastic IP address</strong>,
+then <strong>Actions → Associate</strong> and pick the
+<code>yammr</code> instance. This is <code>AWS_PUBLIC_IP</code>. Without
+it the address changes when the instance stops.</p></li>
+<li><p>With whoever runs your DNS, add:</p>
+<pre><code>Type:  A
+Name:  yammr            (so the full name is yammr.example.org)
+Value: AWS_PUBLIC_IP
+TTL:   300</code></pre></li>
+<li><p><strong>[laptop]</strong> Check that the name resolves, then log
+in:</p>
+<pre class="bash"><code>dig +short yammr.example.org
+ssh -i your-key.pem ec2-user@yammr.example.org</code></pre>
+<p>You should see <code>AWS_PUBLIC_IP</code> from <code>dig</code>, and
+a shell prompt like <code>[ec2-user@ip-172-31-30-191 ~]$</code> from
+<code>ssh</code>. DNS changes can take a few minutes to appear.</p></li>
+<li><p><strong>[AWS host]</strong> Bring the system up to date:</p>
+<pre class="bash"><code>sudo dnf upgrade -y</code></pre></li>
+</ol>
+<hr />
+<h2 id="5-register-yammr-with-globus">5. Register yammr with Globus</h2>
+<p><strong>Status: not yet run.</strong> The page names below follow
+Globus&#39;s current developer guide. If the screens look different, the
+fields to look for are the same.</p>
+<p>You are creating an <em>application registration</em>: a record at
+Globus that says &quot;an application called yammr exists, it lives at this
+address, and here is its password.&quot;</p>
+<ol type="1">
+<li><p><strong>[laptop]</strong> Open <a href="https://app.globus.org/settings/developers">https://app.globus.org/settings/developers</a>
+and sign in.</p></li>
+<li><p>Choose the option for registering a <strong>portal or science
+gateway</strong> (an application you host that people sign in to through
+a browser).</p></li>
+<li><p>Select an existing <strong>project</strong> or create one. A
+project is just a folder for registrations, with a contact email. If you
+have a project from another service, using it again is fine.</p></li>
+<li><p>Fill in the form:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App Name</td>
+<td><code>yammr</code> (users see this on the Globus consent page)</td>
+</tr>
+<tr>
+<td>Redirects</td>
+<td><code>https://yammr.example.org/yammr/auth/callback</code></td>
+</tr>
+<tr>
+<td>Required Identity</td>
+<td>Your institution (for example &quot;Massachusetts Institute of
+Technology&quot;)</td>
+</tr>
+<tr>
+<td>Pre-select Identity Provider</td>
+<td>The same institution</td>
+</tr>
+<tr>
+<td>Native App</td>
+<td>Leave unticked</td>
+</tr>
+</tbody>
+</table>
+<p>If you plan to try <a href="#18-appendix-a-try-sign-in-on-your-laptop-first">Appendix A</a>,
+add a second redirect on its own line:
+<code>http://localhost:4434/yammr/auth/callback</code>.</p></li>
+<li><p>Press <strong>Register App</strong>. You land on the
+application&#39;s page, which shows a <strong>Client UUID</strong>. That is
+<code>YOUR_CLIENT_ID</code>. The page should also show <strong>App Type:
+Confidential Client</strong>.</p></li>
+<li><p>Press <strong>Add Client Secret</strong>, give it a description
+such as <code>aws host</code>, and copy the secret <strong>now</strong>.
+It is shown once. That is <code>YOUR_CLIENT_SECRET</code>.</p></li>
+</ol>
+<p>Keep both values somewhere safe (a password manager) until <a href="#7-configure-yammr">section 7</a>.</p>
+<h3 id="things-to-get-right">Things to get right</h3>
+<ul>
+<li><strong>The redirect must match exactly.</strong> yammr&#39;s callback
+path is <code>/yammr/auth/callback</code>, with no <code>/</code> at the
+end. <code>https://yammr.example.org/yammr/auth/callback/</code> will
+not work, and neither will <code>http://</code>.</li>
+<li><strong>&quot;Required Identity&quot; is your only access control.</strong>
+yammr gives an API token to anyone Globus lets through. Setting Required
+Identity to your institution means a person must have an identity from
+that institution linked to their Globus account. If you leave it empty,
+anyone with any Globus login can use your GPUs.</li>
+<li><strong>The secret is a password.</strong> Do not put it in email,
+chat, or Git. If it leaks, add a new secret, update yammr, then delete
+the old one.</li>
+</ul>
+<h3 id="globus-facts-yammr-relies-on">Globus facts yammr relies on</h3>
+<p>You do not type these anywhere except the issuer; they are here for
+reference and troubleshooting. They come from Globus&#39;s published
+configuration document at <a href="https://auth.globus.org/.well-known/openid-configuration">https://auth.globus.org/.well-known/openid-configuration</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issuer</td>
+<td><code>https://auth.globus.org</code> (no <code>/</code> at the
+end)</td>
+</tr>
+<tr>
+<td>Authorization endpoint</td>
+<td><code>https://auth.globus.org/v2/oauth2/authorize</code></td>
+</tr>
+<tr>
+<td>Token endpoint</td>
+<td><code>https://auth.globus.org/v2/oauth2/token</code></td>
+</tr>
+<tr>
+<td>Signing keys</td>
+<td><code>https://auth.globus.org/jwk.json</code></td>
+</tr>
+<tr>
+<td>Scopes Globus lists</td>
+<td><code>openid</code>, <code>email</code>, <code>profile</code></td>
+</tr>
+<tr>
+<td>Claims yammr reads</td>
+<td><code>email</code> (identifies the user) and <code>name</code>
+(shown on the dashboard)</td>
+</tr>
+</tbody>
+</table>
+<p>yammr only needs the issuer. At start-up it fetches the configuration
+document and finds the rest itself.</p>
+<hr />
+<h2 id="6-install-erlang-and-build-yammr">6. Install Erlang and build
+yammr</h2>
+<p><strong>Status: build tested on a laptop</strong> (macOS, Erlang/OTP
+29, rebar3 3.28). <strong>The Amazon Linux commands are not yet
+run.</strong></p>
+<p>yammr is written in Erlang. Amazon Linux 2023 does not package a new
+enough version (yammr needs Erlang/OTP 27 or later; the add-on
+repository has 26), so you build Erlang from source. This is a one-time
+step of about 15 to 30 minutes. The finished yammr build carries its own
+copy of the Erlang runtime, so Erlang is only needed for building.</p>
+<p>All commands in this section are on the <strong>[AWS
+host]</strong>.</p>
+<h3 id="build-tools-and-erlang">Build tools and Erlang</h3>
+<pre class="bash"><code>sudo dnf install -y git gcc gcc-c++ make perl autoconf tar gzip ncurses-devel openssl-devel
+
+cd ~
+curl -LO https://github.com/erlang/otp/releases/download/OTP-29.1.3/otp_src_29.1.3.tar.gz
+tar -zxf otp_src_29.1.3.tar.gz
+cd otp_src_29.1.3
+./configure --without-javac --without-wx --without-odbc
+make -j&quot;$(nproc)&quot;
+sudo make install</code></pre>
+<p><code>openssl-devel</code> matters: without it Erlang is built with
+no encryption support and yammr cannot talk to Globus. Check both the
+version and the encryption library:</p>
+<pre class="bash"><code>erl -noshell -eval &#39;io:format(&quot;OTP ~s, ~p~n&quot;, [erlang:system_info(otp_release), crypto:info_lib()]), halt().&#39;</code></pre>
+<p>You should see <code>OTP 29</code> followed by a line mentioning
+<code>OpenSSL</code>. An error about <code>crypto</code> means
+<code>openssl-devel</code> was missing when you ran
+<code>./configure</code>; install it and repeat from
+<code>./configure</code>.</p>
+<h3 id="rebar3-the-erlang-build-tool">rebar3, the Erlang build tool</h3>
+<pre class="bash"><code>cd ~
+curl -LO https://s3.amazonaws.com/rebar3/rebar3
+chmod +x rebar3
+sudo mv rebar3 /usr/local/bin/
+rebar3 --version</code></pre>
+<p>You should see <code>rebar 3.28</code> or later.</p>
+<h3 id="get-yammr">Get yammr</h3>
+<pre class="bash"><code>cd ~
+git clone YAMMR_REPO_URL yammr
+cd yammr
+git checkout globus-setup-guide
+git log -1 --oneline</code></pre>
+<blockquote>
+<p><strong>Which copy of yammr?</strong> This guide needs changes that
+are on the <code>globus-setup-guide</code> branch and not (yet) in the
+original project. They make the sign-in cookie survive the trip to
+Globus and back, let you choose which scopes are requested, let yammr
+run behind nginx, and make it shut down cleanly.
+<code>YAMMR_REPO_URL</code> is wherever that branch has been published,
+for example your fork on GitHub. If it has not been published yet, copy
+it from the laptop that has it:</p>
+<pre class="bash"><code># [laptop]
+rsync -a --exclude _build path/to/yammr/ ec2-user@yammr.example.org:yammr/</code></pre>
+</blockquote>
+<h3 id="build-and-install">Build and install</h3>
+<pre class="bash"><code>cd ~/yammr
+rebar3 as prod release</code></pre>
+<p>The first run downloads yammr&#39;s libraries and prints many compiler
+warnings from them; those are harmless. You should see, at the end:</p>
+<pre><code>===&gt; Release successfully assembled: _build/prod/rel/yammr</code></pre>
+<p>Install it under <code>/opt/yammr</code>, owned by root so the
+running service cannot alter its own program:</p>
+<pre class="bash"><code>sudo mkdir -p /opt/yammr
+sudo cp -a _build/prod/rel/yammr/. /opt/yammr/
+sudo chown -R root:root /opt/yammr
+ls /opt/yammr</code></pre>
+<p>You should see <code>bin</code>, <code>erts-...</code>,
+<code>lib</code>, and <code>releases</code>.</p>
+<h3 id="make-sign-in-problems-visible-in-the-log">Make sign-in problems
+visible in the log</h3>
+<p>As shipped, yammr only logs warnings and errors, and it reports
+failed sign-ins at a lower level (&quot;notice&quot;), so they are silently
+dropped. Lower the threshold:</p>
+<pre class="bash"><code>sudo sed -i &#39;s/logger_level, warning/logger_level, notice/&#39; /opt/yammr/releases/0.9.0/sys.config
+cat /opt/yammr/releases/0.9.0/sys.config</code></pre>
+<p>You should see <code>[{kernel, [{logger_level, notice}]}].</code></p>
+<hr />
+<h2 id="7-configure-yammr">7. Configure yammr</h2>
+<p><strong>Status: tested on a laptop build</strong> (the configuration
+keys and their effects). <strong>The Amazon Linux commands are not yet
+run.</strong></p>
+<p>All commands are on the <strong>[AWS host]</strong>.</p>
+<h3 id="a-dedicated-user-and-directories">A dedicated user and
+directories</h3>
+<p>Running yammr as its own unprivileged user limits the damage if
+something goes wrong.</p>
+<pre class="bash"><code>sudo useradd --system --home-dir /var/lib/yammr --shell /sbin/nologin yammr
+sudo install -d -o yammr -g yammr -m 750 /var/lib/yammr
+sudo install -d -o yammr -g yammr -m 750 /etc/yammr</code></pre>
+<ul>
+<li><code>/etc/yammr</code> holds the configuration file.</li>
+<li><code>/var/lib/yammr</code> holds the token store.</li>
+</ul>
+<h3 id="the-configuration-file">The configuration file</h3>
+<p>Start from the example that comes with this guide:</p>
+<pre class="bash"><code>sudo install -o yammr -g yammr -m 600 ~/yammr/docs/examples/config.globus.toml.example /etc/yammr/config.toml
+sudo nano /etc/yammr/config.toml</code></pre>
+<p>Mode <code>600</code> means only the <code>yammr</code> user can read
+it. That matters because the Globus client secret and the upstream key
+are written in this file in plain text.</p>
+<p>Edit it to look like this, with your own values:</p>
+<pre class="toml"><code>[server]
+port = 4434
+db_path = &quot;/var/lib/yammr/user_tokens.dets&quot;
+public_url = &quot;https://yammr.example.org&quot;
+
+[upstream]
+host = &quot;127.0.0.1&quot;
+port = 30000
+api_token = &quot;UPSTREAM_API_KEY&quot;
+model = &quot;kimi-k3&quot;
+response_timeout_ms = 300000
+
+[oidc]
+issuer = &quot;https://auth.globus.org&quot;
+client_redirect_uri = &quot;https://yammr.example.org/yammr/auth/callback&quot;
+client_id = &quot;YOUR_CLIENT_ID&quot;
+client_secret = &quot;YOUR_CLIENT_SECRET&quot;
+scopes = [&quot;openid&quot;, &quot;profile&quot;, &quot;email&quot;]</code></pre>
+<p>You do not have <code>UPSTREAM_API_KEY</code> yet. Leave the
+placeholder; you fill it in during <a href="#11-connect-the-two-with-a-reverse-ssh-tunnel">section 11</a>.
+yammr starts and sign-in works without it.</p>
+<blockquote>
+<p><strong>Do not use <code>priv/yammr-sample.toml</code>.</strong> That
+file in the yammr source describes settings the program does not read.
+<code>config.toml.example</code> and the file above are the correct
+ones.</p>
+</blockquote>
+<h3 id="every-setting-explained">Every setting explained</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[server] port</code></td>
+<td>yes</td>
+<td>The port yammr listens on, unencrypted. nginx forwards to it.</td>
+</tr>
+<tr>
+<td><code>[server] db_path</code></td>
+<td>yes</td>
+<td>File where API token fingerprints are stored. yammr creates it.</td>
+</tr>
+<tr>
+<td><code>[server] public_url</code></td>
+<td>no</td>
+<td>The address users type. Needed behind nginx so that the dashboard
+shows <code>https://</code> addresses and the session cookie is marked
+secure.</td>
+</tr>
+<tr>
+<td><code>[server] cert_path</code>, <code>key_path</code>,
+<code>tls_port</code></td>
+<td>no</td>
+<td>Make yammr serve HTTPS itself. Not used here, because nginx does
+that.</td>
+</tr>
+<tr>
+<td><code>[upstream] host</code>, <code>port</code></td>
+<td>yes</td>
+<td>Where the model server is. Here, the AWS end of the tunnel. yammr
+speaks plain HTTP to it.</td>
+</tr>
+<tr>
+<td><code>[upstream] api_token</code></td>
+<td>yes</td>
+<td>The key yammr presents to the model server. Must equal vLLM&#39;s
+<code>--api-key</code>.</td>
+</tr>
+<tr>
+<td><code>[upstream] model</code></td>
+<td>no</td>
+<td>Model name shown in the dashboard&#39;s example commands. Must equal
+vLLM&#39;s <code>--served-model-name</code>.</td>
+</tr>
+<tr>
+<td><code>[upstream] response_timeout_ms</code></td>
+<td>no</td>
+<td>How long to wait for the model server, in milliseconds. Without it,
+yammr gives up after 5 seconds if no answer has started, which is too
+short for a large model.</td>
+</tr>
+<tr>
+<td><code>[oidc] issuer</code></td>
+<td>yes</td>
+<td>The identity provider. yammr contacts it at start-up.</td>
+</tr>
+<tr>
+<td><code>[oidc] client_redirect_uri</code></td>
+<td>yes</td>
+<td>Must equal a redirect registered at Globus, character for
+character.</td>
+</tr>
+<tr>
+<td><code>[oidc] client_id</code>, <code>client_secret</code></td>
+<td>yes</td>
+<td>From Globus.</td>
+</tr>
+<tr>
+<td><code>[oidc] scopes</code></td>
+<td>no</td>
+<td>What to ask Globus for. Without it yammr also asks for
+<code>offline_access</code>, which Globus does not list.</td>
+</tr>
+</tbody>
+</table>
+<p>yammr finds this file through the environment variable
+<code>YAMMR_CONFIG_PATH</code>; if that is not set it looks in
+<code>/etc/yammr/config.toml</code>, which is where you just put it.</p>
+<hr />
+<h2 id="8-run-yammr-as-a-service">8. Run yammr as a service</h2>
+<p><strong>Status: tested on a laptop build</strong> (start, stop, and
+failure behaviour of the release). <strong>The systemd unit is not yet
+run.</strong></p>
+<p>All commands are on the <strong>[AWS host]</strong>.</p>
+<p>Install the unit file and start the service:</p>
+<pre class="bash"><code>sudo cp ~/yammr/docs/examples/yammr.service /etc/systemd/system/yammr.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now yammr
+sudo systemctl status yammr --no-pager</code></pre>
+<p>You should see <code>Active: active (running)</code>.
+<code>enable</code> makes it start at boot; <code>--now</code> also
+starts it immediately.</p>
+<p>Check that it answers locally:</p>
+<pre class="bash"><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; http://127.0.0.1:4434/
+curl -s http://127.0.0.1:4434/v1/models</code></pre>
+<p>You should see <code>200</code>, then:</p>
+<pre class="json"><code>{&quot;error&quot;:{&quot;message&quot;:&quot;Invalid token&quot;,&quot;type&quot;:&quot;Unauthorized&quot;}}</code></pre>
+<p>That error is correct: you asked for the model list without a
+token.</p>
+<p>Look at the log:</p>
+<pre class="bash"><code>sudo journalctl -u yammr -n 30 --no-pager</code></pre>
+<p>One warning is expected and harmless:</p>
+<pre><code>yammr: TLS listener disabled, missing [server] keys: [cert_path,key_path,tls_port]; serving plain HTTP only</code></pre>
+<p>If the service is not running, the log will show an Erlang &quot;crash
+report&quot;. These are long, but the cause is usually in the first few
+lines. See <a href="#14-troubleshooting">section 14</a>.</p>
+<p>What the unit file does, briefly:</p>
+<ul>
+<li>runs <code>/opt/yammr/bin/yammr foreground</code> as the
+<code>yammr</code> user;</li>
+<li>sets <code>HOME=/var/lib/yammr</code>, where the Erlang runtime
+keeps a small cookie file;</li>
+<li>sets <code>ERL_EPMD_ADDRESS=127.0.0.1</code> so Erlang&#39;s own
+management ports listen on this machine only;</li>
+<li>restarts yammr five seconds after a crash.</li>
+</ul>
+<hr />
+<h2 id="9-https-with-nginx-and-certbot">9. HTTPS with nginx and
+certbot</h2>
+<p><strong>Status: not yet run.</strong></p>
+<p>All commands are on the <strong>[AWS host]</strong>.</p>
+<p>nginx receives connections from the internet on ports 80 and 443 and
+passes them to yammr. certbot obtains a free certificate from Let&#39;s
+Encrypt and renews it automatically.</p>
+<h3 id="install-and-configure-nginx">Install and configure nginx</h3>
+<pre class="bash"><code>sudo dnf install -y nginx certbot python3-certbot-nginx
+sudo cp ~/yammr/docs/examples/nginx-yammr.conf /etc/nginx/conf.d/yammr.conf
+sudo sed -i &#39;s/yammr.example.org/YOUR.REAL.NAME/&#39; /etc/nginx/conf.d/yammr.conf
+sudo nginx -t
+sudo systemctl enable --now nginx</code></pre>
+<p>Replace <code>YOUR.REAL.NAME</code> with your DNS name before running
+the <code>sed</code> line. <code>nginx -t</code> should end with
+<code>test is successful</code>.</p>
+<p>The file you copied only handles plain HTTP. That is deliberate:
+certbot edits it to add HTTPS. If you add certificate lines by hand
+first, nginx refuses to start because the certificate does not exist
+yet.</p>
+<p><strong>[laptop]</strong> Check that plain HTTP reaches yammr through
+nginx:</p>
+<pre class="bash"><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; http://yammr.example.org/</code></pre>
+<p>You should see <code>200</code>.</p>
+<h3 id="get-the-certificate">Get the certificate</h3>
+<pre class="bash"><code>sudo certbot --nginx -d yammr.example.org -m you@example.org --agree-tos --redirect</code></pre>
+<p>certbot proves to Let&#39;s Encrypt that you control the name (which is
+why port 80 must be open to the world), installs the certificate, and
+rewrites the nginx file so that port 80 redirects to 443. You should see
+<code>Successfully deployed certificate</code>.</p>
+<p>Turn on automatic renewal and test it:</p>
+<pre class="bash"><code>sudo systemctl enable --now certbot-renew.timer
+sudo certbot renew --dry-run</code></pre>
+<p><strong>[laptop]</strong> Check HTTPS:</p>
+<pre class="bash"><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; https://yammr.example.org/
+curl -sI http://yammr.example.org/ | head -3</code></pre>
+<p>You should see <code>200</code>, then a <code>301</code> redirect
+whose <code>Location</code> starts with <code>https://</code>.</p>
+<p>Open <code>https://yammr.example.org/</code> in a browser. You should
+see yammr&#39;s sign-in page with a padlock in the address bar.</p>
+<h3 id="why-the-nginx-file-has-these-lines">Why the nginx file has these
+lines</h3>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proxy_buffering off</code></td>
+<td>Model answers are streamed word by word. With buffering on, nginx
+would hold them and deliver everything at the end.</td>
+</tr>
+<tr>
+<td><code>proxy_read_timeout 600s</code></td>
+<td>nginx otherwise drops a connection that is silent for 60 seconds. A
+large model can take longer to begin.</td>
+</tr>
+<tr>
+<td><code>client_max_body_size 8m</code></td>
+<td>yammr reads each request in one piece of at most 8 MB. This makes
+nginx give a clear &quot;too large&quot; error instead.</td>
+</tr>
+<tr>
+<td><code>proxy_set_header Host $host</code></td>
+<td>Passes the public name through.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="try-sign-in-now">Try sign-in now</h3>
+<p>You have everything needed for sign-in, even with no model connected.
+Press <strong>Continue with single sign-on</strong> on the sign-in page.
+You should be taken to Globus, then your institution&#39;s login, then back
+to a yammr dashboard showing your name. If not, see <a href="#14-troubleshooting">section 14</a>, and consider <a href="#18-appendix-a-try-sign-in-on-your-laptop-first">Appendix A</a> to
+narrow it down.</p>
+<blockquote>
+<p><strong>This is the step most likely to need attention.</strong> A
+real Globus login has not yet been tried with yammr. One specific
+concern is noted in <a href="#14-troubleshooting">section 14</a> under
+&quot;Token exchange failed&quot;.</p>
+</blockquote>
+<hr />
+<h2 id="10-gpu-node-serve-kimi-k3-with-vllm">10. GPU node: serve Kimi-K3
+with vLLM</h2>
+<p><strong>Status: not yet run.</strong> The commands come from the vLLM
+recipe for this exact model and hardware, and from AMD&#39;s documentation,
+as read on 7 December 2026. GPU software moves quickly: before you
+start, open the recipe page and compare.</p>
+<ul>
+<li>vLLM recipe for Kimi-K3 on MI355X: <a href="https://recipes.vllm.ai/moonshotai/Kimi-K3?hardware=mi355x">https://recipes.vllm.ai/moonshotai/Kimi-K3?hardware=mi355x</a></li>
+<li>Model page: <a href="https://huggingface.co/moonshotai/Kimi-K3">https://huggingface.co/moonshotai/Kimi-K3</a></li>
+</ul>
+<p>All commands are on the <strong>[GPU node]</strong>. They assume
+Ubuntu 24.04, which AMD supports for these GPUs. (Amazon Linux is not on
+AMD&#39;s supported list, which is one more reason the GPU node and the AWS
+host are different machines.)</p>
+<h3 id="what-you-are-about-to-run">What you are about to run</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model</td>
+<td><code>moonshotai/Kimi-K3</code>, open weights, no sign-up needed to
+download</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>2.8 trillion parameters, already compressed to 4 bits per weight by
+its makers; about <strong>1.56 TB</strong> to download</td>
+</tr>
+<tr>
+<td>Kind</td>
+<td>&quot;Mixture of experts&quot;: only a fraction of the model is used for each
+word, which is why something this large is practical</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>Text and images</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>Up to 1,048,576 tokens</td>
+</tr>
+<tr>
+<td>Licence</td>
+<td>&quot;Kimi K3 License&quot;: free to use, with conditions for very large
+commercial services. Read it: <a href="https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE">https://huggingface.co/moonshotai/Kimi-K3/blob/main/LICENSE</a></td>
+</tr>
+<tr>
+<td>Hardware the recipe asks for</td>
+<td>At least 8 MI355X (or MI350X) GPUs</td>
+</tr>
+<tr>
+<td>Model server</td>
+<td>vLLM 0.29 or later, in AMD&#39;s ROCm container image</td>
+</tr>
+</tbody>
+</table>
+<p>Your 8 GPUs have 288 GB each, 2,304 GB in total, against about 1,561
+GB of weights. The rest is working memory for conversations. (That sum
+is ours; neither the model&#39;s makers nor the recipe publish a memory
+figure.)</p>
+<h3 id="step-1-check-the-gpus-and-driver">Step 1: check the GPUs and
+driver</h3>
+<pre class="bash"><code>lsmod | grep amdgpu
+sudo dkms status</code></pre>
+<p>You should see lines containing <code>amdgpu</code>, and from
+<code>dkms</code> something like
+<code>amdgpu/..., &lt;kernel version&gt;, x86_64: installed</code>.</p>
+<p>If you have AMD&#39;s tools on the host, list the GPUs:</p>
+<pre class="bash"><code>amd-smi list</code></pre>
+<p>You should see eight devices. If <code>amd-smi</code> is not found,
+that is fine; step 3 runs it inside a container instead.</p>
+<p><strong>If the driver is missing</strong>, install it following AMD&#39;s
+instructions for your system: <a href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/latest/">https://instinct.docs.amd.com/projects/amdgpu-docs/en/latest/</a>.
+On Ubuntu 24.04 the outline is below. Check the version number in the
+repository address against AMD&#39;s page first; a reboot is needed
+afterwards.</p>
+<pre class="bash"><code>sudo apt install &quot;linux-headers-$(uname -r)&quot; &quot;linux-modules-extra-$(uname -r)&quot;
+
+sudo mkdir --parents --mode=0755 /etc/apt/keyrings
+wget https://repo.radeon.com/rocm/rocm.gpg.key -O - | gpg --dearmor | sudo tee /etc/apt/keyrings/rocm.gpg &gt; /dev/null
+echo &quot;deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/amdgpu/31.70/ubuntu noble main&quot; | sudo tee /etc/apt/sources.list.d/amdgpu.list
+sudo apt update
+sudo apt install amdgpu-dkms
+sudo usermod -a -G render,video &quot;$LOGNAME&quot;
+sudo reboot</code></pre>
+<p>You only need the <em>driver</em> on the host. The rest of ROCm comes
+inside the container.</p>
+<blockquote>
+<p><strong>On a shared cluster</strong>, do not install drivers
+yourself. Ask the administrators which node to use, whether Docker is
+available (some clusters offer Podman or Apptainer instead), and whether
+the node is reserved for you. The commands below assume Docker and that
+you may use all 8 GPUs.</p>
+</blockquote>
+<h3 id="step-2-check-docker">Step 2: check Docker</h3>
+<pre class="bash"><code>docker --version
+docker run --rm hello-world</code></pre>
+<p>You need Docker 23 or later. If <code>docker run</code> reports
+&quot;permission denied&quot;, either prefix the commands with <code>sudo</code>
+or have yourself added to the <code>docker</code> group.</p>
+<h3 id="step-3-check-that-a-container-can-see-the-gpus">Step 3: check
+that a container can see the GPUs</h3>
+<pre class="bash"><code>docker run --rm --device /dev/kfd --device /dev/dri --group-add video \
+    rocm/dev-ubuntu-24.04 amd-smi list</code></pre>
+<p>You should see all eight GPUs listed. <code>/dev/kfd</code> and
+<code>/dev/dri</code> are how the AMD driver presents GPUs to programs;
+passing them with <code>--device</code> is what gives the container
+access.</p>
+<h3 id="step-4-choose-where-the-model-lives">Step 4: choose where the
+model lives</h3>
+<p>The download is 1.56 TB, and loading is much faster from local NVMe
+storage than from a network file system.</p>
+<pre class="bash"><code>df -h /data
+sudo mkdir -p /data/huggingface
+sudo chown &quot;$USER&quot; /data/huggingface</code></pre>
+<p>Use whatever large local disk you have in place of
+<code>/data</code>. You want at least 2 TB free.</p>
+<h3 id="step-5-download-the-model">Step 5: download the model</h3>
+<p>This takes hours. Run it inside <code>tmux</code> so that it keeps
+going if your connection to the node drops.</p>
+<pre class="bash"><code>tmux new -s download
+
+python3 -m venv ~/hf-venv
+~/hf-venv/bin/pip install -U huggingface_hub
+HF_HOME=/data/huggingface ~/hf-venv/bin/hf download moonshotai/Kimi-K3</code></pre>
+<p>Press <code>Ctrl-b</code> then <code>d</code> to leave it running;
+<code>tmux attach -t download</code> returns to it. If the download is
+interrupted, run the same <code>hf download</code> command again and it
+resumes.</p>
+<p>When it finishes you should see a path ending in
+<code>snapshots/&lt;long id&gt;</code>, and:</p>
+<pre class="bash"><code>du -sh /data/huggingface</code></pre>
+<p>should report about 1.5 T.</p>
+<h3 id="step-6-create-the-upstream-key">Step 6: create the upstream
+key</h3>
+<p>This is the secret shared between yammr and vLLM
+(<code>UPSTREAM_API_KEY</code>).</p>
+<pre class="bash"><code>openssl rand -hex 32</code></pre>
+<p>Copy the output. Then create the settings file for the service:</p>
+<pre class="bash"><code>sudo install -m 600 ~/yammr/docs/examples/vllm-kimi.env.example /etc/vllm-kimi.env
+sudo nano /etc/vllm-kimi.env</code></pre>
+<p>(If the yammr source is not on the GPU node, copy the two
+<code>vllm-kimi</code> files from <code>docs/examples/</code> across
+first.) Set:</p>
+<pre><code>VLLM_API_KEY=&lt;the key you just generated&gt;
+HF_CACHE=/data/huggingface
+VLLM_IMAGE=vllm/vllm-openai-rocm:nightly-rocm100</code></pre>
+<blockquote>
+<p><strong>Which image tag?</strong> The recipe names
+<code>vllm/vllm-openai-rocm:nightly-rocm100</code>. When this guide was
+written, nightly builds had moved on to a <code>nightly-rocm101</code>
+tag and the last numbered release was <code>v0.34.0</code>; it was not
+clear from the documentation which of those serve this model correctly
+on MI355X. Use whatever the recipe page says on the day. Do not use the
+<code>:kimi-k3</code> tag: the recipe says it predates fixes this model
+needs.</p>
+</blockquote>
+<h3 id="step-7-first-start-by-hand">Step 7: first start, by hand</h3>
+<p>Start it once in the foreground so you can watch it load. This is the
+recipe&#39;s command with three changes: the port is published on
+<code>127.0.0.1</code> only, and <code>--api-key</code> and
+<code>--served-model-name</code> are added.</p>
+<pre class="bash"><code>source &lt;(sudo cat /etc/vllm-kimi.env)
+
+docker run --rm --name vllm-kimi \
+    --device=/dev/kfd --device=/dev/dri \
+    --security-opt seccomp=unconfined --group-add video \
+    --privileged --ipc=host \
+    -p 127.0.0.1:8000:8000 \
+    -v &quot;$HF_CACHE&quot;:/root/.cache/huggingface \
+    -e VLLM_ROCM_USE_AITER=1 \
+    -e SAFETENSORS_FAST_GPU=1 \
+    -e VLLM_ROCM_USE_AITER_MOE_SITUV2=1 \
+    -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \
+    -e VLLM_ROCM_AITER_MLA_ASM_PADDING=asm \
+    -e VLLM_ROCM_AITER_MLA_DCP_VERIFY=asm \
+    -e AITER_FLYDSL_STAGE2_FP8=1 \
+    -e VLLM_USE_RUST_FRONTEND=1 \
+    &quot;$VLLM_IMAGE&quot; moonshotai/Kimi-K3 \
+    --api-key &quot;$VLLM_API_KEY&quot; \
+    --served-model-name kimi-k3 \
+    --trust-remote-code \
+    --tensor-parallel-size 8 \
+    --load-format auto \
+    --mm-encoder-tp-mode data \
+    --max-num-seqs 128 \
+    --max-num-batched-tokens 4096 \
+    --compilation-config &#39;{&quot;cudagraph_mode&quot;:&quot;FULL_DECODE_ONLY&quot;,&quot;custom_ops&quot;:[&quot;+fused_rms_norm_gated&quot;]}&#39; \
+    --gpu-memory-utilization 0.9 \
+    --max-model-len 1048576 \
+    --enable-prefix-caching \
+    --kv-cache-dtype fp8 \
+    --attention-config &#39;{&quot;mla_prefill_backend&quot;:&quot;ROCM_AITER_FA&quot;}&#39; \
+    --stream-interval 10 \
+    --enable-auto-tool-choice \
+    --tool-call-parser kimi_k3 \
+    --reasoning-parser kimi_k3</code></pre>
+<p>Loading takes a long time. It is ready when the output shows a line
+like <code>Application startup complete</code>. In another terminal you
+can watch the GPUs fill up:</p>
+<pre class="bash"><code>docker exec vllm-kimi amd-smi monitor</code></pre>
+<p>The flags you are most likely to care about:</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-p 127.0.0.1:8000:8000</code></td>
+<td>Offer the server on this machine only. Without
+<code>127.0.0.1:</code> it would be open to your whole network.</td>
+</tr>
+<tr>
+<td><code>--api-key</code></td>
+<td>Requests must carry this key. yammr supplies it.</td>
+</tr>
+<tr>
+<td><code>--served-model-name kimi-k3</code></td>
+<td>The short name clients use for the model.</td>
+</tr>
+<tr>
+<td><code>--tensor-parallel-size 8</code></td>
+<td>Spread the model across all 8 GPUs.</td>
+</tr>
+<tr>
+<td><code>--max-model-len 1048576</code></td>
+<td>Longest conversation accepted, in tokens.</td>
+</tr>
+<tr>
+<td><code>--max-num-seqs 128</code></td>
+<td>How many requests are worked on at once.</td>
+</tr>
+<tr>
+<td><code>--gpu-memory-utilization 0.9</code></td>
+<td>Use up to 90% of each GPU&#39;s memory.</td>
+</tr>
+<tr>
+<td><code>--trust-remote-code</code></td>
+<td>Allows code shipped with the model to run. The model needs it.</td>
+</tr>
+<tr>
+<td><code>--tool-call-parser</code>,
+<code>--reasoning-parser</code></td>
+<td>Let clients use tool calling, and separate the model&#39;s &quot;thinking&quot;
+from its answer.</td>
+</tr>
+</tbody>
+</table>
+<p>The remaining flags and the <code>-e</code> settings are AMD-specific
+performance settings from the recipe. Leave them as the recipe gives
+them. The recipe also uses <code>--privileged</code>, which gives the
+container wide access to the machine; vLLM&#39;s general AMD instructions do
+not use it, so once everything works you may want to try without.</p>
+<h3 id="step-8-test-it-locally">Step 8: test it locally</h3>
+<p>In another terminal on the <strong>[GPU node]</strong>:</p>
+<pre class="bash"><code>source &lt;(sudo cat /etc/vllm-kimi.env)
+
+curl -s http://127.0.0.1:8000/v1/models -H &quot;Authorization: Bearer $VLLM_API_KEY&quot;
+
+curl -s http://127.0.0.1:8000/v1/chat/completions \
+    -H &quot;Authorization: Bearer $VLLM_API_KEY&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    -d &#39;{&quot;model&quot;: &quot;kimi-k3&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in five words.&quot;}]}&#39;</code></pre>
+<p>The first should list a model with <code>&quot;id&quot;: &quot;kimi-k3&quot;</code>. The
+second should return JSON containing the model&#39;s reply. Without the
+<code>Authorization</code> header you should get a <code>401</code>
+error, which shows the key is being enforced.</p>
+<h3 id="step-9-run-it-as-a-service">Step 9: run it as a service</h3>
+<p>Stop the foreground run with <code>Ctrl-c</code>, then:</p>
+<pre class="bash"><code>sudo cp ~/yammr/docs/examples/vllm-kimi.service /etc/systemd/system/vllm-kimi.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now vllm-kimi
+sudo journalctl -u vllm-kimi -f</code></pre>
+<p>Watch until <code>Application startup complete</code> appears again,
+press <code>Ctrl-c</code> to stop watching (the service keeps running),
+and repeat the tests from step 8.</p>
+<hr />
+<h2 id="11-connect-the-two-with-a-reverse-ssh-tunnel">11. Connect the
+two with a reverse SSH tunnel</h2>
+<p><strong>Status: not yet run.</strong></p>
+<p>The GPU node will log in to the AWS host as a special user that can
+do exactly one thing: ask the AWS host to listen on its own port 30000
+and send the traffic back down the connection.</p>
+<h3 id="step-1-a-restricted-account-on-the-aws-host">Step 1: a
+restricted account on the AWS host</h3>
+<p><strong>[AWS host]</strong></p>
+<pre class="bash"><code>sudo useradd --create-home --shell /sbin/nologin yammr-tunnel
+sudo install -d -o yammr-tunnel -g yammr-tunnel -m 700 /home/yammr-tunnel/.ssh
+
+sudo tee /etc/ssh/sshd_config.d/60-yammr-tunnel.conf &gt; /dev/null &lt;&lt;&#39;EOF&#39;
+Match User yammr-tunnel
+    AllowTcpForwarding remote
+    PermitListen 127.0.0.1:30000
+    GatewayPorts no
+    X11Forwarding no
+    AllowAgentForwarding no
+    PermitTTY no
+    ForceCommand /sbin/nologin
+EOF
+
+sudo sshd -t &amp;&amp; sudo systemctl reload sshd</code></pre>
+<p><code>sshd -t</code> checks the file for mistakes and prints nothing
+if it is correct. What the settings mean: this user may only create a
+listening port on the AWS host (<code>remote</code>), only port 30000 on
+<code>127.0.0.1</code>, and gets no shell and no terminal.</p>
+<h3 id="step-2-a-key-on-the-gpu-node">Step 2: a key on the GPU node</h3>
+<p><strong>[GPU node]</strong></p>
+<pre class="bash"><code>sudo useradd --system --create-home --shell /usr/sbin/nologin yammr-tunnel
+sudo -u yammr-tunnel mkdir -m 700 /home/yammr-tunnel/.ssh
+sudo -u yammr-tunnel ssh-keygen -t ed25519 -N &#39;&#39; -C yammr-tunnel@gpu-node -f /home/yammr-tunnel/.ssh/id_ed25519
+sudo cat /home/yammr-tunnel/.ssh/id_ed25519.pub</code></pre>
+<p>The last command prints one line starting with
+<code>ssh-ed25519</code>. That is the <em>public</em> key; it is safe to
+copy. The private key stays on the GPU node.</p>
+<p>Also find the address the GPU node appears to come from on the
+internet:</p>
+<pre class="bash"><code>curl -s https://checkip.amazonaws.com</code></pre>
+<h3 id="step-3-allow-the-key-and-the-address">Step 3: allow the key and
+the address</h3>
+<p><strong>[AWS host]</strong> Paste the public key line in place of the
+placeholder:</p>
+<pre class="bash"><code>echo &#39;ssh-ed25519 AAAA...the-whole-line... yammr-tunnel@gpu-node&#39; | sudo tee /home/yammr-tunnel/.ssh/authorized_keys
+sudo chown yammr-tunnel:yammr-tunnel /home/yammr-tunnel/.ssh/authorized_keys
+sudo chmod 600 /home/yammr-tunnel/.ssh/authorized_keys</code></pre>
+<p><strong>AWS console:</strong> in the instance&#39;s security group, add
+an inbound rule: <strong>SSH, port 22, source = the address from step
+2</strong> followed by <code>/32</code>. If your site sends traffic out
+through several addresses, ask your network team for the range.</p>
+<h3 id="step-4-try-the-tunnel-by-hand">Step 4: try the tunnel by
+hand</h3>
+<p><strong>[GPU node]</strong></p>
+<pre class="bash"><code>sudo -u yammr-tunnel ssh -N \
+    -o StrictHostKeyChecking=accept-new \
+    -o ExitOnForwardFailure=yes \
+    -i /home/yammr-tunnel/.ssh/id_ed25519 \
+    -R 127.0.0.1:30000:127.0.0.1:8000 \
+    yammr-tunnel@yammr.example.org</code></pre>
+<p>It should print a line about adding the host to the list of known
+hosts, then sit silently. That silence is success: the tunnel is up.
+<code>accept-new</code> records the AWS host&#39;s identity the first time,
+so that later connections can detect an impostor.</p>
+<p>Reading <code>-R 127.0.0.1:30000:127.0.0.1:8000</code>: &quot;on the
+remote side (the AWS host), listen on <code>127.0.0.1:30000</code>; send
+what arrives to <code>127.0.0.1:8000</code> on this side (vLLM).&quot;</p>
+<p><strong>[AWS host]</strong> While it is running, test from the other
+end, using the upstream key:</p>
+<pre class="bash"><code>curl -s http://127.0.0.1:30000/v1/models -H &quot;Authorization: Bearer UPSTREAM_API_KEY&quot;</code></pre>
+<p>You should see the same model list you saw on the GPU node. Then stop
+the tunnel on the GPU node with <code>Ctrl-c</code>.</p>
+<h3 id="step-5-keep-the-tunnel-up-permanently">Step 5: keep the tunnel
+up permanently</h3>
+<p><code>autossh</code> restarts SSH when the connection drops, and
+systemd restarts <code>autossh</code>.</p>
+<p><strong>[GPU node]</strong></p>
+<pre class="bash"><code>sudo apt install -y autossh
+sudo cp ~/yammr/docs/examples/yammr-tunnel.service /etc/systemd/system/yammr-tunnel.service
+sudo sed -i &#39;s/yammr.example.org/YOUR.REAL.NAME/&#39; /etc/systemd/system/yammr-tunnel.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now yammr-tunnel
+sudo systemctl status yammr-tunnel --no-pager</code></pre>
+<p>You should see <code>Active: active (running)</code>. Repeat the
+<code>curl</code> test from step 4 on the AWS host.</p>
+<p>If <code>autossh</code> cannot be installed, replace
+<code>/usr/bin/autossh -M 0</code> with <code>/usr/bin/ssh</code> in the
+unit file and delete the <code>AUTOSSH_GATETIME</code> line. With
+<code>Restart=always</code>, systemd alone does nearly as well.</p>
+<p>The unit sends a keep-alive every 30 seconds and gives up after three
+are missed, so a dead connection is noticed in about 90 seconds and
+re-made 10 seconds later.</p>
+<h3 id="step-6-give-yammr-the-upstream-key">Step 6: give yammr the
+upstream key</h3>
+<p><strong>[AWS host]</strong></p>
+<pre class="bash"><code>sudo nano /etc/yammr/config.toml      # set api_token = &quot;&lt;the upstream key&gt;&quot;
+sudo systemctl restart yammr
+sudo systemctl status yammr --no-pager</code></pre>
+<p>Restarting signs everyone out of the website; API tokens keep
+working.</p>
+<hr />
+<h2 id="12-first-sign-in-and-first-request">12. First sign-in and first
+request</h2>
+<p><strong>Status: the yammr side was tested on a laptop build against a
+stand-in model server. Not yet run end to end.</strong></p>
+<h3 id="get-a-token">Get a token</h3>
+<ol type="1">
+<li><strong>[laptop]</strong> Open
+<code>https://yammr.example.org/</code> and press <strong>Continue with
+single sign-on</strong>.</li>
+<li>Log in through Globus and your institution, and accept the consent
+page.</li>
+<li>On the dashboard, generate an API token. It starts with
+<code>yk_</code> and is shown <strong>once</strong>; copy it now. yammr
+keeps only a fingerprint of it and cannot show it again. Each person has
+one token at a time; generating another replaces it.</li>
+</ol>
+<p>The dashboard&#39;s &quot;Connect&quot; card shows ready-made commands with your
+address and model name filled in.</p>
+<h3 id="use-it">Use it</h3>
+<p><strong>[laptop]</strong></p>
+<pre class="bash"><code>export YAMMR_API_KEY=&quot;yk_...paste yours...&quot;
+
+curl https://yammr.example.org/v1/models \
+    -H &quot;Authorization: Bearer $YAMMR_API_KEY&quot;
+
+curl https://yammr.example.org/v1/chat/completions \
+    -H &quot;Authorization: Bearer $YAMMR_API_KEY&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    -d &#39;{&quot;model&quot;: &quot;kimi-k3&quot;, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in five words.&quot;}]}&#39;</code></pre>
+<p>You should see the model list, then a reply.</p>
+<p>To watch the answer arrive piece by piece, add
+<code>&quot;stream&quot;: true</code> and <code>-N</code>:</p>
+<pre class="bash"><code>curl -N https://yammr.example.org/v1/chat/completions \
+    -H &quot;Authorization: Bearer $YAMMR_API_KEY&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    -d &#39;{&quot;model&quot;: &quot;kimi-k3&quot;, &quot;stream&quot;: true, &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Count to ten slowly.&quot;}]}&#39;</code></pre>
+<p>You should see a series of <code>data: {...}</code> lines appearing
+one after another, ending with <code>data: [DONE]</code>. If they all
+appear at once at the end, see &quot;streaming&quot; in <a href="#14-troubleshooting">section 14</a>.</p>
+<p>From Python, with the <code>openai</code> package
+(<code>pip install openai</code>):</p>
+<pre class="python"><code>import os
+from openai import OpenAI
+
+client = OpenAI(
+    base_url=&quot;https://yammr.example.org/v1&quot;,
+    api_key=os.environ[&quot;YAMMR_API_KEY&quot;],
+)
+
+reply = client.chat.completions.create(
+    model=&quot;kimi-k3&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Say hello in five words.&quot;}],
+)
+print(reply.choices[0].message.content)</code></pre>
+<p>Any tool that accepts an &quot;OpenAI-compatible base URL&quot; can be pointed
+at <code>https://yammr.example.org/v1</code> in the same way.</p>
+<h3 id="what-yammr-lets-through">What yammr lets through</h3>
+<p>Only these four requests are relayed. Anything else under
+<code>/v1/</code> gets <code>403 forbidden</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GET</td>
+<td><code>/v1/models</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/v1/chat/completions</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/v1/completions</code></td>
+</tr>
+<tr>
+<td>POST</td>
+<td><code>/v1/embeddings</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two things to know about Kimi-K3 through this route, from the vLLM
+recipe:</p>
+<ul>
+<li>The model always &quot;thinks&quot; before answering. In a multi-turn
+conversation, a program should send back the assistant&#39;s previous
+message in full, including its <code>reasoning_content</code> and any
+<code>tool_calls</code>.</li>
+<li>A request, including any images in it, must fit in 8 MB.</li>
+</ul>
+<hr />
+<h2 id="13-operating-the-service">13. Operating the service</h2>
+<p><strong>Status: yammr commands tested on a laptop build; the rest not
+yet run.</strong></p>
+<h3 id="everyday-commands">Everyday commands</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Machine</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Is yammr running?</td>
+<td>AWS host</td>
+<td><code>sudo systemctl status yammr</code></td>
+</tr>
+<tr>
+<td>yammr&#39;s log, live</td>
+<td>AWS host</td>
+<td><code>sudo journalctl -u yammr -f</code></td>
+</tr>
+<tr>
+<td>Restart yammr</td>
+<td>AWS host</td>
+<td><code>sudo systemctl restart yammr</code></td>
+</tr>
+<tr>
+<td>nginx&#39;s logs</td>
+<td>AWS host</td>
+<td><code>sudo tail -f /var/log/nginx/access.log /var/log/nginx/error.log</code></td>
+</tr>
+<tr>
+<td>Is the tunnel up?</td>
+<td>AWS host</td>
+<td><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; http://127.0.0.1:30000/v1/models</code>
+(expect <code>401</code>: reachable, no key given)</td>
+</tr>
+<tr>
+<td>Tunnel status</td>
+<td>GPU node</td>
+<td><code>sudo systemctl status yammr-tunnel</code></td>
+</tr>
+<tr>
+<td>Model server log</td>
+<td>GPU node</td>
+<td><code>sudo journalctl -u vllm-kimi -f</code></td>
+</tr>
+<tr>
+<td>GPU use</td>
+<td>GPU node</td>
+<td><code>docker exec vllm-kimi amd-smi monitor</code></td>
+</tr>
+<tr>
+<td>Certificate dates</td>
+<td>AWS host</td>
+<td><code>sudo certbot certificates</code></td>
+</tr>
+</tbody>
+</table>
+<p>yammr has no request log of its own. nginx&#39;s access log is the record
+of who connected and when, by IP address.</p>
+<h3 id="revoke-one-persons-token">Revoke one person&#39;s token</h3>
+<p>There is no administrator screen. A user can revoke their own token
+from the dashboard. To do it for them, on the <strong>[AWS
+host]</strong>:</p>
+<pre class="bash"><code>sudo -u yammr env HOME=/var/lib/yammr ERL_EPMD_ADDRESS=127.0.0.1 \
+    /opt/yammr/bin/yammr eval &#39;yammr_tokens:revoke(&lt;&lt;&quot;person@example.org&quot;&gt;&gt;).&#39;</code></pre>
+<p>You should see <code>ok</code>. The address is the email Globus
+reported for that person. Note that they can sign in again and generate
+a new token unless they are also blocked at the Globus or institution
+level.</p>
+<h3 id="back-up">Back up</h3>
+<p>The only state worth keeping is the token store and the
+configuration.</p>
+<pre class="bash"><code>sudo tar -czf ~/yammr-backup-$(date +%F).tar.gz /etc/yammr /var/lib/yammr/user_tokens.dets</code></pre>
+<p>Treat the backup as a secret: it contains the Globus client secret
+and the upstream key. If the token store is lost, nothing breaks; users
+simply generate new tokens.</p>
+<h3 id="upgrade-yammr">Upgrade yammr</h3>
+<pre class="bash"><code>cd ~/yammr
+git pull
+rebar3 as prod release
+sudo systemctl stop yammr
+sudo rm -rf /opt/yammr
+sudo mkdir -p /opt/yammr
+sudo cp -a _build/prod/rel/yammr/. /opt/yammr/
+sudo chown -R root:root /opt/yammr
+sudo sed -i &#39;s/logger_level, warning/logger_level, notice/&#39; /opt/yammr/releases/*/sys.config
+sudo systemctl start yammr</code></pre>
+<p>Read <a href="#19-appendix-b-what-changes-on-newer-yammr-branches">Appendix
+B</a> before moving to a newer branch: some setting names change.</p>
+<h3 id="change-a-secret">Change a secret</h3>
+<table>
+<thead>
+<tr>
+<th>Secret</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Globus client secret</td>
+<td>At Globus, <strong>Add Client Secret</strong>; put the new value in
+<code>/etc/yammr/config.toml</code>;
+<code>sudo systemctl restart yammr</code>; test sign-in; then delete the
+old secret at Globus.</td>
+</tr>
+<tr>
+<td>Upstream key</td>
+<td>Generate a new one; set it in <code>/etc/vllm-kimi.env</code> on the
+GPU node and <code>sudo systemctl restart vllm-kimi</code> (the model
+reloads, which takes a while); set it in
+<code>/etc/yammr/config.toml</code> on the AWS host and restart
+yammr.</td>
+</tr>
+<tr>
+<td>Tunnel key</td>
+<td>Generate a new key pair on the GPU node, replace the line in
+<code>authorized_keys</code> on the AWS host,
+<code>sudo systemctl restart yammr-tunnel</code>.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14-troubleshooting">14. Troubleshooting</h2>
+<p>Start by finding out <em>which link is broken</em>. Work from the
+model outward:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Test</th>
+<th>Machine</th>
+<th>Good result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>curl -s http://127.0.0.1:8000/v1/models -H &quot;Authorization: Bearer KEY&quot;</code></td>
+<td>GPU node</td>
+<td>model list</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>curl -s http://127.0.0.1:30000/v1/models -H &quot;Authorization: Bearer KEY&quot;</code></td>
+<td>AWS host</td>
+<td>model list</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>curl -s http://127.0.0.1:4434/v1/models -H &quot;Authorization: Bearer yk_...&quot;</code></td>
+<td>AWS host</td>
+<td>model list</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>curl -s https://yammr.example.org/v1/models -H &quot;Authorization: Bearer yk_...&quot;</code></td>
+<td>laptop</td>
+<td>model list</td>
+</tr>
+</tbody>
+</table>
+<p>The first test that fails tells you where to look: 1 is vLLM, 2 is
+the tunnel, 3 is yammr, 4 is nginx, DNS, or the security group.</p>
+<h3 id="yammr-will-not-start">yammr will not start</h3>
+<p>Look at <code>sudo journalctl -u yammr -n 80 --no-pager</code>.
+Erlang crash reports are long; search for these phrases.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{badmatch,{error,enoent}}</code> and
+<code>yammr_config,load_and_parse</code></td>
+<td>The configuration file is missing</td>
+<td>Check <code>/etc/yammr/config.toml</code> exists</td>
+</tr>
+<tr>
+<td><code>{badmatch,{error,eacces}}</code> and
+<code>yammr_config</code></td>
+<td>The <code>yammr</code> user cannot read the file</td>
+<td><code>sudo chown yammr:yammr /etc/yammr/config.toml</code></td>
+</tr>
+<tr>
+<td><code>{badmatch,{error,not_found}}</code> and
+<code>yammr_app,oidc_config</code></td>
+<td>A required <code>[oidc]</code> setting is missing or misspelled</td>
+<td>Compare with <a href="#7-configure-yammr">section 7</a></td>
+</tr>
+<tr>
+<td><code>{badmatch,{error,not_found}}</code> and
+<code>yammr_app,proxy_config</code></td>
+<td>A required <code>[upstream]</code> setting is missing</td>
+<td>As above</td>
+</tr>
+<tr>
+<td><code>{badmatch,{error,not_found}}</code> and
+<code>yammr_app,start</code></td>
+<td><code>[server] port</code> is missing</td>
+<td>As above</td>
+</tr>
+<tr>
+<td>A crash mentioning <code>tomerl</code></td>
+<td>The file is not valid TOML (often a missing quote)</td>
+<td>Check quotes and brackets</td>
+</tr>
+<tr>
+<td>A crash mentioning
+<code>oidcc_provider_configuration_worker</code></td>
+<td>yammr could not fetch Globus&#39;s configuration at start-up</td>
+<td>Check the issuer is exactly <code>https://auth.globus.org</code>,
+and that
+<code>curl https://auth.globus.org/.well-known/openid-configuration</code>
+works from the AWS host</td>
+</tr>
+<tr>
+<td><code>eaddrinuse</code></td>
+<td>Something else is using port 4434</td>
+<td><code>sudo ss -ltnp | grep 4434</code></td>
+</tr>
+<tr>
+<td>A crash mentioning <code>yammr_tokens</code> and
+<code>eacces</code></td>
+<td>The <code>yammr</code> user cannot write to
+<code>/var/lib/yammr</code></td>
+<td><code>sudo chown yammr:yammr /var/lib/yammr</code></td>
+</tr>
+</tbody>
+</table>
+<p>The first three rows were observed on a laptop build; the others are
+inferred from the source.</p>
+<h3 id="sign-in-problems">Sign-in problems</h3>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Globus error page mentioning the redirect URI</td>
+<td><code>client_redirect_uri</code> in the config and the redirect
+registered at Globus differ</td>
+<td>Make them identical: <code>https</code>, the name,
+<code>/yammr/auth/callback</code>, no final <code>/</code></td>
+</tr>
+<tr>
+<td>A Globus error page about an unknown scope</td>
+<td>yammr asked for a scope Globus does not offer</td>
+<td>Make sure <code>scopes = [&quot;openid&quot;, &quot;profile&quot;, &quot;email&quot;]</code> is in
+<code>[oidc]</code></td>
+</tr>
+<tr>
+<td>Back at yammr&#39;s sign-in page with &quot;Sign-in didn&#39;t complete&quot;</td>
+<td>The exchange with Globus failed</td>
+<td>Read the log; see the next two rows</td>
+</tr>
+<tr>
+<td>Log: <code>Token exchange failed: ...</code></td>
+<td>Usually a wrong client secret or client ID. See also the note
+below.</td>
+<td>Re-copy both from Globus</td>
+</tr>
+<tr>
+<td>Log: <code>State did not match</code> or
+<code>Missing some other state/code</code></td>
+<td>Globus sent back an error instead of a code, or the reply was
+tampered with</td>
+<td>Read the log line for the reason Globus gave</td>
+</tr>
+<tr>
+<td>The browser bounces between yammr and Globus without end</td>
+<td>The short-lived sign-in cookie is being dropped</td>
+<td>Use the <code>https://</code> address, and the same host name as in
+<code>client_redirect_uri</code>. Make sure you are running the
+<code>globus-setup-guide</code> branch.</td>
+</tr>
+<tr>
+<td>Sign-in works but the dashboard sends you back to sign-in</td>
+<td>The session cookie is not being kept</td>
+<td>Check <code>public_url</code> starts with <code>https://</code> and
+that you browse over HTTPS</td>
+</tr>
+<tr>
+<td>Log shows nothing at all about sign-in</td>
+<td>Log level is still <code>warning</code></td>
+<td>Repeat &quot;Make sign-in problems visible&quot; in <a href="#6-install-erlang-and-build-yammr">section 6</a> and restart</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>A known uncertainty: &quot;Token exchange failed&quot; with a signature
+or key error.</strong> Globus signs its identity tokens with an
+algorithm called RS512. A different project that uses Globus needed
+special handling because Globus&#39;s published key list labelled its key
+differently. Whether the library yammr uses (<code>oidcc</code>) is
+affected has not been tested. On a laptop build yammr did load Globus&#39;s
+configuration and build the sign-in redirect correctly; the step after
+login is the untested part. If you hit this, the log line after
+<code>Token exchange failed:</code> is what a developer needs to
+see.</p>
+</blockquote>
+<h3 id="api-request-problems">API request problems</h3>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code> <code>Invalid token</code></td>
+<td>The <code>yk_</code> token is wrong, revoked, or replaced by a newer
+one</td>
+<td>Generate a new token on the dashboard</td>
+</tr>
+<tr>
+<td><code>400</code> with an empty body</td>
+<td>The <code>Authorization</code> header is malformed, for example an
+empty variable</td>
+<td>Check <code>echo $YAMMR_API_KEY</code></td>
+</tr>
+<tr>
+<td><code>403</code> <code>forbidden</code></td>
+<td>The path is not one of the four yammr relays</td>
+<td>See <a href="#12-first-sign-in-and-first-request">section
+12</a></td>
+</tr>
+<tr>
+<td><code>502</code> <code>Connection refused at upstream</code></td>
+<td>Nothing is answering on <code>127.0.0.1:30000</code></td>
+<td>Tunnel or vLLM is down; run tests 1 and 2 above. yammr answers
+<code>502</code> even for a bad token when the upstream is down.</td>
+</tr>
+<tr>
+<td><code>504</code> <code>Timeout connecting to upstream</code></td>
+<td>The model took longer than <code>response_timeout_ms</code> to start
+answering</td>
+<td>Raise it, or use <code>&quot;stream&quot;: true</code></td>
+</tr>
+<tr>
+<td><code>401</code> whose body does not mention &quot;Invalid token&quot;</td>
+<td>vLLM rejected yammr&#39;s key</td>
+<td><code>api_token</code> in yammr&#39;s config and
+<code>VLLM_API_KEY</code> on the GPU node differ</td>
+</tr>
+<tr>
+<td><code>502 Bad Gateway</code>, an HTML page from nginx</td>
+<td>yammr is not running</td>
+<td><code>sudo systemctl status yammr</code></td>
+</tr>
+<tr>
+<td><code>413 Request Entity Too Large</code></td>
+<td>Request body over 8 MB</td>
+<td>Send less, or smaller images</td>
+</tr>
+<tr>
+<td>A streamed answer stops part-way</td>
+<td>No data for longer than <code>response_timeout_ms</code>, or nginx&#39;s
+<code>proxy_read_timeout</code></td>
+<td>Raise both</td>
+</tr>
+<tr>
+<td>Streaming answers arrive all at once</td>
+<td>nginx is buffering</td>
+<td>Check <code>proxy_buffering off</code> survived certbot&#39;s edit of
+<code>/etc/nginx/conf.d/yammr.conf</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tunnel-problems">Tunnel problems</h3>
+<p>On the <strong>[GPU node]</strong>,
+<code>sudo journalctl -u yammr-tunnel -n 30 --no-pager</code> shows what
+SSH said.</p>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Connection timed out</code></td>
+<td>The security group does not allow the GPU node&#39;s address, or your
+site blocks outbound SSH</td>
+<td>Recheck the address with
+<code>curl -s https://checkip.amazonaws.com</code>; ask your network
+team about outbound port 22</td>
+</tr>
+<tr>
+<td><code>Permission denied (publickey)</code></td>
+<td>The public key on the AWS host does not match, or file permissions
+are wrong</td>
+<td>Recheck <code>authorized_keys</code> (one line, mode 600, owned by
+<code>yammr-tunnel</code>)</td>
+</tr>
+<tr>
+<td><code>remote port forwarding failed for listen port 30000</code></td>
+<td>The port is already taken by an older tunnel, or
+<code>PermitListen</code> does not match</td>
+<td>On the AWS host: <code>sudo ss -ltnp | grep 30000</code>; wait a
+minute for a stale session to clear</td>
+</tr>
+<tr>
+<td><code>Host key verification failed</code></td>
+<td>The AWS host was rebuilt and has a new identity</td>
+<td>On the GPU node:
+<code>sudo -u yammr-tunnel ssh-keygen -R yammr.example.org</code>, then
+repeat step 4 of <a href="#11-connect-the-two-with-a-reverse-ssh-tunnel">section 11</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="web-server-and-certificate-problems">Web server and certificate
+problems</h3>
+<table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>certbot: challenge failed</td>
+<td>DNS does not point at the AWS host yet, or port 80 is closed</td>
+<td><code>dig +short yammr.example.org</code>; check the security
+group</td>
+</tr>
+<tr>
+<td>nginx <code>502</code> only when SELinux is enforcing</td>
+<td>SELinux forbids nginx from connecting to yammr</td>
+<td><code>sudo setsebool -P httpd_can_network_connect 1</code></td>
+</tr>
+<tr>
+<td>Browser warns about the certificate</td>
+<td>You are using the IP address or a different name</td>
+<td>Use the exact DNS name</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="15-security-checklist-and-known-limitations">15. Security
+checklist and known limitations</h2>
+<h3 id="checklist">Checklist</h3>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>Security group allows only ports 22
+(from two known addresses), 80, and 443.</label></li>
+<li><label><input type="checkbox"></input>Port 4434 is <strong>not</strong>
+reachable from outside: from your laptop,
+<code>curl -m 5 http://yammr.example.org:4434/</code> times
+out.</label></li>
+<li><label><input type="checkbox"></input><code>/etc/yammr/config.toml</code>
+is mode 600 and owned by <code>yammr</code>.</label></li>
+<li><label><input type="checkbox"></input>&quot;Required Identity&quot; is set on the
+Globus registration.</label></li>
+<li><label><input type="checkbox"></input>The redirect list at Globus contains
+only addresses you use.</label></li>
+<li><label><input type="checkbox"></input>vLLM is published on
+<code>127.0.0.1</code> only: from another machine at your site,
+<code>curl -m 5 http://GPU-NODE:8000/v1/models</code>
+fails.</label></li>
+<li><label><input type="checkbox"></input>The <code>yammr-tunnel</code>
+account on the AWS host cannot get a shell:
+<code>ssh yammr-tunnel@yammr.example.org</code> from the GPU node does
+not give a prompt.</label></li>
+<li><label><input type="checkbox"></input>The Globus client secret, the
+upstream key, and backups are stored in a password manager, not in email
+or Git.</label></li>
+<li><label><input type="checkbox"></input><code>sudo certbot renew --dry-run</code>
+succeeds.</label></li>
+<li><label><input type="checkbox"></input>System updates are applied regularly
+on both machines (<code>sudo dnf upgrade</code>,
+<code>sudo apt upgrade</code>).</label></li>
+</ul>
+<h3 id="known-limitations-of-yammr">Known limitations of yammr</h3>
+<p>These are properties of the software in the version this guide uses,
+not mistakes in your setup.</p>
+<table>
+<thead>
+<tr>
+<th>Limitation</th>
+<th>Consequence</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No access list of its own</td>
+<td>Anyone Globus lets through gets a token</td>
+<td>Set Required Identity at Globus; a per-user or per-group allow-list
+in yammr would be a worthwhile addition</td>
+</tr>
+<tr>
+<td>Users are identified by the <code>email</code> claim only</td>
+<td>Anyone for whom Globus reports no email is treated as one shared
+user called <code>unknown</code></td>
+<td>Keep the <code>email</code> scope; watch for <code>unknown</code> in
+the log</td>
+</tr>
+<tr>
+<td>No quotas, rate limits, or usage accounting</td>
+<td>One user can occupy the whole model; dashboard usage figures are
+placeholders</td>
+<td>Use vLLM&#39;s <code>--max-num-seqs</code> as a ceiling; review nginx
+logs</td>
+</tr>
+<tr>
+<td>One token per user, with no expiry</td>
+<td>A leaked token works until revoked</td>
+<td>Ask users to regenerate periodically</td>
+</tr>
+<tr>
+<td>One model server</td>
+<td>No fail-over, no choice of models</td>
+<td>See <a href="#19-appendix-b-what-changes-on-newer-yammr-branches">Appendix
+B</a></td>
+</tr>
+<tr>
+<td>Sessions held in memory</td>
+<td>A restart signs web users out</td>
+<td>Restart at quiet times</td>
+</tr>
+<tr>
+<td>Secrets in the config file in plain text</td>
+<td>Anyone who can read the file has them</td>
+<td>Keep mode 600; restrict who has sudo</td>
+</tr>
+<tr>
+<td>Listens on all interfaces, unencrypted</td>
+<td>Relies on the security group</td>
+<td>Never open 4434</td>
+</tr>
+<tr>
+<td>No health-check address</td>
+<td>Monitoring must use <code>/</code> (expect 200)</td>
+<td></td>
+</tr>
+<tr>
+<td>Request body limit of 8 MB; query strings are not forwarded</td>
+<td>Very large image requests fail</td>
+<td></td>
+</tr>
+<tr>
+<td>Hidden <code>/system</code> page shows made-up models</td>
+<td>Cosmetic</td>
+<td>Ignore it</td>
+</tr>
+<tr>
+<td>No automated tests</td>
+<td>Upgrades may break things</td>
+<td>Re-run <a href="#16-validation-checklist">section 16</a> after
+upgrading</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="16-validation-checklist">16. Validation checklist</h2>
+<p>Work through this on the real machines. Tick each line or note what
+you had to change; those notes are what will turn &quot;not yet run&quot; into
+&quot;tested&quot; in the next version of this guide.</p>
+<p><strong>AWS host</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>Section 4: instance up,
+<code>dig</code> returns the Elastic IP, SSH works.</label></li>
+<li><label><input type="checkbox"></input>Section 6: Erlang builds; the
+<code>erl</code> check prints <code>OTP 29</code> and an OpenSSL
+line.</label></li>
+<li><label><input type="checkbox"></input>Section 6:
+<code>rebar3 as prod release</code> ends with &quot;Release successfully
+assembled&quot;.</label></li>
+<li><label><input type="checkbox"></input>Section 8:
+<code>systemctl status yammr</code> is active; local <code>curl</code>
+gives <code>200</code> then &quot;Invalid token&quot;.</label></li>
+<li><label><input type="checkbox"></input>Section 8:
+<code>sudo systemctl stop yammr</code> returns within a few
+seconds.</label></li>
+<li><label><input type="checkbox"></input>Section 9: <code>nginx -t</code>
+passes; certbot succeeds; HTTPS gives <code>200</code>; HTTP
+redirects.</label></li>
+</ul>
+<p><strong>Globus</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>Section 5: registration created as
+described; note any field names that differed.</label></li>
+<li><label><input type="checkbox"></input>Section 9: sign-in completes and the
+dashboard shows your name.</label></li>
+<li><label><input type="checkbox"></input>The dashboard shows
+<code>https://yammr.example.org/v1</code> and model <code>kimi-k3</code>
+in its examples.</label></li>
+<li><label><input type="checkbox"></input>Sign-in is refused for an account
+without an identity at your institution.</label></li>
+</ul>
+<p><strong>GPU node</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>Section 10, steps 1 to 3: eight GPUs
+visible on the host and inside a container.</label></li>
+<li><label><input type="checkbox"></input>Section 10, step 5: download
+completes, about 1.5 T on disk.</label></li>
+<li><label><input type="checkbox"></input>Section 10, step 7: note the image
+tag that worked, and how long loading took.</label></li>
+<li><label><input type="checkbox"></input>Section 10, step 8: model list and a
+reply; <code>401</code> without the key.</label></li>
+<li><label><input type="checkbox"></input>Section 10, step 9: the service
+survives a reboot.</label></li>
+</ul>
+<p><strong>Tunnel and end to end</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox"></input>Section 11, step 4: manual tunnel
+works; model list visible from the AWS host.</label></li>
+<li><label><input type="checkbox"></input>Section 11, step 5: the service
+reconnects after <code>sudo systemctl restart sshd</code> on the AWS
+host.</label></li>
+<li><label><input type="checkbox"></input>Section 12: token generated;
+<code>curl</code> model list, a reply, and a streamed reply that arrives
+gradually.</label></li>
+<li><label><input type="checkbox"></input>Section 12: a request that takes
+more than a minute to start answering still succeeds.</label></li>
+<li><label><input type="checkbox"></input>Section 15: every line of the
+security checklist.</label></li>
+</ul>
+<hr />
+<h2 id="17-references">17. References</h2>
+<p><strong>yammr</strong></p>
+<ul>
+<li>Original project: <a href="https://github.com/LincolnBryant/yammr">https://github.com/LincolnBryant/yammr</a></li>
+</ul>
+<p><strong>Sign-in</strong></p>
+<ul>
+<li>Globus Auth developer guide (registering an application): <a href="https://docs.globus.org/api/auth/developer-guide/">https://docs.globus.org/api/auth/developer-guide/</a></li>
+<li>Globus Auth API reference: <a href="https://docs.globus.org/api/auth/reference/">https://docs.globus.org/api/auth/reference/</a></li>
+<li>Globus&#39;s OIDC configuration document: <a href="https://auth.globus.org/.well-known/openid-configuration">https://auth.globus.org/.well-known/openid-configuration</a></li>
+<li>Globus application registrations: <a href="https://app.globus.org/settings/developers">https://app.globus.org/settings/developers</a></li>
+<li>OpenID Connect, explained by its authors: <a href="https://openid.net/developers/how-connect-works/">https://openid.net/developers/how-connect-works/</a></li>
+<li>A comparable deployment guide using Globus sign-in (ORCD Rental
+Portal): <a href="https://github.com/christophernhill/orcd-rental-deployment/blob/main/docs/admin-guide.md">https://github.com/christophernhill/orcd-rental-deployment/blob/main/docs/admin-guide.md</a></li>
+<li><code>oidcc</code>, the OIDC library yammr uses: <a href="https://hexdocs.pm/oidcc/">https://hexdocs.pm/oidcc/</a></li>
+</ul>
+<p><strong>AWS host</strong></p>
+<ul>
+<li>Amazon Linux 2023 user guide: <a href="https://docs.aws.amazon.com/linux/al2023/ug/">https://docs.aws.amazon.com/linux/al2023/ug/</a></li>
+<li>EC2 security groups: <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html">https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html</a></li>
+<li>nginx reverse proxy guide: <a href="https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/">https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/</a></li>
+<li>certbot instructions: <a href="https://certbot.eff.org/instructions">https://certbot.eff.org/instructions</a></li>
+<li>Let&#39;s Encrypt, how it works: <a href="https://letsencrypt.org/how-it-works/">https://letsencrypt.org/how-it-works/</a></li>
+<li>systemd unit files: <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html</a></li>
+</ul>
+<p><strong>Erlang</strong></p>
+<ul>
+<li>Building Erlang/OTP from source: <a href="https://www.erlang.org/doc/system/install.html">https://www.erlang.org/doc/system/install.html</a></li>
+<li>Erlang downloads: <a href="https://www.erlang.org/downloads">https://www.erlang.org/downloads</a></li>
+<li>rebar3: <a href="https://rebar3.org/docs/getting-started/">https://rebar3.org/docs/getting-started/</a></li>
+</ul>
+<p><strong>Model and GPUs</strong></p>
+<ul>
+<li>Kimi-K3 model page: <a href="https://huggingface.co/moonshotai/Kimi-K3">https://huggingface.co/moonshotai/Kimi-K3</a></li>
+<li>vLLM recipe for Kimi-K3: <a href="https://recipes.vllm.ai/moonshotai/Kimi-K3">https://recipes.vllm.ai/moonshotai/Kimi-K3</a></li>
+<li>vLLM installation on AMD GPUs: <a href="https://docs.vllm.ai/en/latest/getting_started/installation/gpu.html">https://docs.vllm.ai/en/latest/getting_started/installation/gpu.html</a></li>
+<li>vLLM server options: <a href="https://docs.vllm.ai/en/latest/cli/serve.html">https://docs.vllm.ai/en/latest/cli/serve.html</a></li>
+<li>vLLM container images for ROCm: <a href="https://hub.docker.com/r/vllm/vllm-openai-rocm">https://hub.docker.com/r/vllm/vllm-openai-rocm</a></li>
+<li>AMD GPU driver installation: <a href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/latest/">https://instinct.docs.amd.com/projects/amdgpu-docs/en/latest/</a></li>
+<li>ROCm documentation and release notes: <a href="https://rocm.docs.amd.com/en/latest/">https://rocm.docs.amd.com/en/latest/</a></li>
+<li>ROCm in Docker: <a href="https://rocm.docs.amd.com/projects/install-on-linux/en/latest/how-to/docker.html">https://rocm.docs.amd.com/projects/install-on-linux/en/latest/how-to/docker.html</a></li>
+<li><code>amd-smi</code> command reference: <a href="https://rocm.docs.amd.com/projects/amdsmi/en/latest/how-to/amdsmi-cli-tool.html">https://rocm.docs.amd.com/projects/amdsmi/en/latest/how-to/amdsmi-cli-tool.html</a></li>
+<li>Hugging Face command-line tool: <a href="https://huggingface.co/docs/huggingface_hub/en/guides/cli">https://huggingface.co/docs/huggingface_hub/en/guides/cli</a></li>
+<li>OpenAI API reference (the request format): <a href="https://platform.openai.com/docs/api-reference/chat">https://platform.openai.com/docs/api-reference/chat</a></li>
+</ul>
+<p><strong>Tunnel</strong></p>
+<ul>
+<li>OpenSSH <code>ssh</code> manual (see <code>-R</code>): <a href="https://man.openbsd.org/ssh">https://man.openbsd.org/ssh</a></li>
+<li>OpenSSH <code>sshd_config</code> manual (see
+<code>PermitListen</code>, <code>Match</code>): <a href="https://man.openbsd.org/sshd_config">https://man.openbsd.org/sshd_config</a></li>
+<li>autossh: <a href="https://www.harding.motd.ca/autossh/">https://www.harding.motd.ca/autossh/</a></li>
+</ul>
+<hr />
+<h2 id="18-appendix-a-try-sign-in-on-your-laptop-first">18. Appendix A:
+try sign-in on your laptop first</h2>
+<p><strong>Status: tested on a laptop build up to the redirect to
+Globus. The login itself is not yet run.</strong></p>
+<p>Globus allows <code>http://localhost</code> as a redirect for
+testing. This lets you check the Globus registration and yammr&#39;s sign-in
+before any AWS work, and it is the quickest way to settle the
+uncertainty described in <a href="#14-troubleshooting">section
+14</a>.</p>
+<ol type="1">
+<li><p>At Globus, make sure
+<code>http://localhost:4434/yammr/auth/callback</code> is in the
+registration&#39;s redirect list (<a href="#5-register-yammr-with-globus">section 5</a>).</p></li>
+<li><p><strong>[laptop]</strong> Install Erlang and rebar3. On a Mac:
+<code>brew install erlang rebar3</code>.</p></li>
+<li><p>In the yammr directory, create <code>local.toml</code> (files
+ending <code>.toml</code> are ignored by Git, so the secret will not be
+committed):</p>
+<pre class="toml"><code>[server]
+port = 4434
+db_path = &quot;/tmp/yammr-local/user_tokens.dets&quot;
+
+[upstream]
+host = &quot;127.0.0.1&quot;
+port = 30000
+api_token = &quot;unused&quot;
+
+[oidc]
+issuer = &quot;https://auth.globus.org&quot;
+client_redirect_uri = &quot;http://localhost:4434/yammr/auth/callback&quot;
+client_id = &quot;YOUR_CLIENT_ID&quot;
+client_secret = &quot;YOUR_CLIENT_SECRET&quot;
+scopes = [&quot;openid&quot;, &quot;profile&quot;, &quot;email&quot;]</code></pre></li>
+<li><p>Start yammr and turn up logging:</p>
+<pre class="bash"><code>YAMMR_CONFIG_PATH=$PWD/local.toml rebar3 shell</code></pre>
+<p>At the <code>1&gt;</code> prompt that appears, type:</p>
+<pre class="erlang"><code>logger:set_primary_config(level, info).</code></pre></li>
+<li><p>Open <code>http://localhost:4434/</code> (type
+<code>localhost</code>, not <code>127.0.0.1</code>) and sign
+in.</p></li>
+</ol>
+<p>Success is landing on the dashboard, with
+<code>Sign-in complete for you@example.org</code> in the terminal. If
+sign-in loops in Safari, try Chrome or Firefox: browsers differ in
+whether they keep a &quot;secure&quot; cookie on <code>http://localhost</code>. To
+stop yammr, type <code>q().</code> at the prompt.</p>
+<p>No model server is needed for this test. API requests would return
+<code>502</code>.</p>
+<hr />
+<h2 id="19-appendix-b-what-changes-on-newer-yammr-branches">19. Appendix
+B: what changes on newer yammr branches</h2>
+<p>This guide is based on yammr&#39;s <code>main</code> branch as of 4
+November 2026 (commit <code>e6a0d51</code>) plus the changes on
+<code>globus-setup-guide</code>. The original project has newer work in
+progress. Checked on 7 December 2026:</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>State</th>
+<th>What would change for you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lb/thxgiving</code> (6 December)</td>
+<td>In progress</td>
+<td>Setting names: <code>port</code> becomes <code>http_port</code>,
+<code>tls_port</code> becomes <code>https_port</code>.
+<code>db_path</code> becomes a directory for a new storage engine
+(Khepri) instead of a single file. The beginnings of support for several
+model servers exist, but requests still go to the single
+<code>[upstream]</code>.</td>
+</tr>
+<tr>
+<td><code>lb/work</code> (7 November)</td>
+<td>Not merged into the above</td>
+<td>Makes HTTPS inside yammr mandatory and tightens all cookies to
+&quot;strict&quot;, which would break sign-in through an external provider such as
+Globus.</td>
+</tr>
+</tbody>
+</table>
+<p>None of these branches contains the changes this guide depends on. If
+you move to a newer version:</p>
+<ol type="1">
+<li>Re-check <a href="#7-configure-yammr">section 7</a> against that
+version&#39;s <code>config.toml.example</code>.</li>
+<li>Confirm the sign-in cookie is still &quot;lax&quot; (in
+<code>src/yammr_auth_handler.erl</code>).</li>
+<li>Re-run the <a href="#16-validation-checklist">validation
+checklist</a>.</li>
+</ol>
+<h3 id="what-the-globus-setup-guide-branch-changes-in-yammr">What the
+<code>globus-setup-guide</code> branch changes in yammr</h3>
+<p>For reference, and for anyone proposing these changes to the original
+project:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in cookie is <code>SameSite=Lax</code> instead of
+<code>Strict</code></td>
+<td>A strict cookie is not sent when the browser returns from Globus, so
+sign-in could never complete</td>
+</tr>
+<tr>
+<td><code>[oidc] scopes</code> setting</td>
+<td>Globus does not list <code>offline_access</code>, which yammr always
+requested</td>
+</tr>
+<tr>
+<td><code>[server] public_url</code> setting</td>
+<td>Behind nginx, yammr saw plain HTTP and showed <code>http://</code>
+addresses and an insecure session cookie</td>
+</tr>
+<tr>
+<td><code>[upstream] model</code> setting</td>
+<td>The dashboard examples named a fixed model unrelated to the real
+one</td>
+</tr>
+<tr>
+<td><code>[upstream] response_timeout_ms</code> setting</td>
+<td>Fixed limits of 5 and 30 seconds are too short for a large
+model</td>
+</tr>
+<tr>
+<td>A release build (<code>rebar3 as prod release</code>) with the
+libraries it needs listed</td>
+<td>The only way to run yammr was an interactive developer shell</td>
+</tr>
+<tr>
+<td>Clean shutdown</td>
+<td>The program ignored the normal stop request, so
+<code>systemctl stop</code> would hang</td>
+</tr>
+<tr>
+<td>Erlang management port limited to this machine</td>
+<td>It was open on all network interfaces with a guessable password</td>
+</tr>
+<tr>
+<td>Log messages say &quot;IdP&quot; instead of &quot;Okta&quot;</td>
+<td>Less confusing with Globus</td>
+</tr>
+</tbody>
+</table>
+<p>All new settings are optional; without them yammr behaves as
+before.</p>
+<script>
+// Copy buttons on command blocks, and tick boxes that can be ticked.
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var text = pre.querySelector('code').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+  pre.appendChild(b);
+});
+document.querySelectorAll('ul.task-list input[type=checkbox]').forEach(function (c) { c.disabled = false; });
+</script>
+</body>
+</html>

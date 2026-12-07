@@ -1,0 +1,29 @@
+# /etc/yammr/config.toml  (AWS host)   owner yammr, mode 600
+# Replace every value in CAPITALS and every yammr.example.org.
+
+[server]
+# yammr's own listener. nginx forwards to this; users never reach it directly.
+port = 4434
+# Where API token hashes are kept. The yammr user must be able to write here.
+db_path = "/var/lib/yammr/user_tokens.dets"
+# The address users type in their browser (nginx in front, HTTPS).
+public_url = "https://yammr.example.org"
+
+[upstream]
+# The AWS end of the reverse SSH tunnel to vLLM on the GPU node.
+host = "127.0.0.1"
+port = 30000
+# Must equal the --api-key that vLLM was started with.
+api_token = "UPSTREAM_API_KEY"
+# Must equal vLLM's --served-model-name.
+model = "kimi-k3"
+# Five minutes; a large model can be slow to start answering.
+response_timeout_ms = 300000
+
+[oidc]
+issuer = "https://auth.globus.org"
+client_redirect_uri = "https://yammr.example.org/yammr/auth/callback"
+client_id = "YOUR_CLIENT_ID"
+client_secret = "YOUR_CLIENT_SECRET"
+# Globus does not list offline_access, so ask only for these three.
+scopes = ["openid", "profile", "email"]

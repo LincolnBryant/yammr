@@ -1,0 +1,14 @@
+## Runtime flags for the release built by `rebar3 as prod release`.
+
+## Node name and cookie, used by `bin/yammr stop|eval|remote_console` on
+## this machine.
+-sname yammr
+-setcookie yammr
+
+## Erlang's remote-control (distribution) port can run any code on the node
+## for anyone who knows the cookie. Listen on loopback only. Also set
+## ERL_EPMD_ADDRESS=127.0.0.1 in the service environment so the port mapper
+## does the same.
+-kernel inet_dist_use_interface {127,0,0,1}
+
++C multi_time_warp

@@ -20,7 +20,8 @@ login(Req0, Opts) ->
     #{
         client_id := ClientID,
         client_secret := ClientSecret,
-        client_redirect_uri := ClientRedirectUri
+        client_redirect_uri := ClientRedirectUri,
+        scopes := Scopes
     } = Opts,
 
     State = yammr_util:rand_token(),
@@ -35,7 +36,7 @@ login(Req0, Opts) ->
 
     OidcOpts = #{
         redirect_uri => ClientRedirectUri,
-        scopes => [<<"openid">>, <<"profile">>, <<"email">>, <<"offline_access">>],
+        scopes => Scopes,
         state => State,
         nonce => Nonce,
         %% oidcc derives the S256 challenge
@@ -45,15 +46,17 @@ login(Req0, Opts) ->
         {ok, Url} ->
             Req = cowboy_req:set_resp_cookie(<<"yammr_auth">>, HandshakeId, Req0, #{
                 http_only => true,
-				% Prob need to set these to false/lax for local development
+                % Lax, not strict: the callback is a top-level navigation
+                % coming from the IdP's site, and a strict cookie is not
+                % sent on it, which loops the browser back to login.
                 secure => true,
-                same_site => strict,
+                same_site => lax,
                 max_age => 600,
                 path => <<"/yammr/auth">>
             }),
             {ok, cowboy_req:reply(302, #{~"location" => iolist_to_binary(Url)}, Req), Opts};
         {error, {http_error, 400, #{<<"error_description">> := Err}}} ->
-            logger:notice("Sign-in to Okta failed: ~p", [Err]),
+            logger:notice("Sign-in to IdP failed: ~p", [Err]),
             {ok, redirect(?SIGNIN_FAILED_PATH, Req0), Opts}
     end.
 
@@ -103,7 +106,7 @@ callback(Req0, Opts) ->
             logger:notice("Token exchange failed: ~p", [OtherError]),
             {ok, redirect(?SIGNIN_FAILED_PATH, clear_handshake_cookie(Req0)), Opts};
         #{<<"error">> := Err} ->
-            logger:notice("Bad reply from Okta: ~p", [Err]),
+            logger:notice("Bad reply from IdP: ~p", [Err]),
             {ok, redirect(?SIGNIN_FAILED_PATH, clear_handshake_cookie(Req0)), Opts};
         #{<<"state">> := BadState} ->
             logger:notice("State did not match: ~p)", [BadState]),

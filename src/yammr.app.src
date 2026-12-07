@@ -6,8 +6,14 @@
     {applications, [
         kernel,
         stdlib,
-		cowboy,
-		gun
+        crypto,
+        inets,
+        ssl,
+        cowboy,
+        gun,
+        oidcc,
+        tomerl,
+        erlydtl
     ]},
     {env, []},
     {modules, []},

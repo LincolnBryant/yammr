@@ -719,6 +719,8 @@ You only need the *driver* on the host. The rest of ROCm comes inside the contai
 > **On a shared cluster**, do not install drivers yourself. Ask the administrators which node to
 > use, whether Docker is available (some clusters offer Podman or Apptainer instead), and whether
 > the node is reserved for you. The commands below assume Docker and that you may use all 8 GPUs.
+> If your cluster uses Slurm and Apptainer, skip to
+> [the Slurm alternative](#alternative-a-slurm-cluster-with-apptainer) at the end of this section.
 
 ### Step 2: check Docker
 
@@ -910,6 +912,129 @@ sudo journalctl -u vllm-kimi -f
 Watch until `Application startup complete` appears again, press `Ctrl-c` to stop watching (the
 service keeps running), and repeat the tests from step 8.
 
+### Alternative: a Slurm cluster with Apptainer
+
+**Status: supplied by a site that runs this model on this hardware under Slurm; not run by the
+authors of this guide.** Site-specific names have been replaced with generic ones.
+
+On a shared research cluster you usually cannot run Docker or install a systemd service. Instead
+you submit a *batch job* to the scheduler (Slurm), and the job runs the model server from an
+Apptainer image (a container stored as a single `.sif` file). This replaces steps 2, 3, 6, 7 and
+9 above. You still need the model downloaded (step 5) to a shared directory.
+
+The job script is `docs/examples/vllm-kimi.sbatch`.
+
+**What to change for your site** (all near the top of the file):
+
+| Line | Generic value in the file | Set it to |
+|---|---|---|
+| `#SBATCH --partition` | `gpu-partition` | The Slurm partition that contains the MI355X node |
+| `#SBATCH --nodelist` | `gpu-node-01` | The node's name |
+| `#SBATCH --time` | `24:00:00` | The longest run your site allows |
+| `#SBATCH --output`, `--error` | `vllm-logs/vllm-%j.out` | Where the job's log goes; `%j` becomes the job number |
+| `SCRATCH_DIR` | `/scratch/${USER}` | Fast local disk on the GPU node, with room for the 1.56 TB model |
+| `SIF_SRC` | `${HOME}/containers/rocm-vllm-latest.sif` | The container image on shared storage |
+| `MODEL_SRC` | `/shared/models/Kimi-K3` | The downloaded model on shared storage (the directory containing `config.json`) |
+| `SERVED_MODEL` | `kimi-k3` | Leave as is, so it matches `[upstream] model` in yammr's config |
+
+**Get the container image.** If your site does not already provide one, build it from the same
+image as the Docker route (see "Which image tag?" in step 6), on a machine with Apptainer:
+
+```bash
+mkdir -p ~/containers
+apptainer pull ~/containers/rocm-vllm-latest.sif docker://vllm/vllm-openai-rocm:nightly-rocm100
+```
+
+**Submit the job** from a login node:
+
+```bash
+mkdir -p vllm-logs
+sbatch docs/examples/vllm-kimi.sbatch
+squeue -u "$USER"
+```
+
+`sbatch` prints `Submitted batch job <number>`. `squeue` shows it as `R` (running) once the node
+is free. Then watch the log:
+
+```bash
+tail -f vllm-logs/vllm-<number>.out vllm-logs/vllm-<number>.err
+```
+
+The first lines of the `.out` file are the connection details:
+
+```
+========================================
+api_key=<a random key>
+model=kimi-k3
+base_url=http://gpu-node-01.your.site:8000/v1
+========================================
+```
+
+That `api_key` is `UPSTREAM_API_KEY`. The server is ready when `Application startup complete`
+appears. Test it from the login node, using the values from the banner:
+
+```bash
+curl -s http://gpu-node-01.your.site:8000/v1/models -H "Authorization: Bearer <api_key>"
+```
+
+**What the script does, in order:**
+
+1. Generates a fresh API key and prints the banner.
+2. Copies the container image and, if it is not already there, the model from shared storage to
+   local disk on the node. Loading from local disk is much faster. The first run copies 1.56 TB
+   and takes a long time; later runs skip it.
+3. Creates cache directories on local disk. The AMD libraries compile GPU code the first time
+   they run and store it there, so later starts are quicker. The container image itself is
+   read-only, which is why one of these directories is mounted over a path inside it.
+4. Starts `vllm serve` inside the container.
+
+**How it differs from the Docker route above:**
+
+| Difference | Effect |
+|---|---|
+| `--language-model-only` | Text only. Requests containing images are not supported with this script. |
+| `--load-format runai_streamer` with `--model-loader-extra-config` | A faster, parallel way of reading the weights from disk |
+| `VLLM_ENGINE_READY_TIMEOUT_S=7200` | Allows up to two hours for the model to load before vLLM gives up |
+| `--host 0.0.0.0` | The server listens on the node's network address, not only on `127.0.0.1`, so other machines inside the cluster can reach it. The API key is what protects it. |
+| A new API key every job | You must copy the new key into yammr's config each time the job restarts, unless you fix the key as described below |
+| A time limit | When the job reaches its limit the model server stops, and yammr answers `502` until you submit the job again |
+
+> **One change from the script as supplied.** The original copied prebuilt GPU code out of the
+> local container image *before* copying that image into place, which would fail the first time
+> the job runs on a node. Here the image is copied first. Nothing else in the logic was changed.
+
+**Keeping the same key between jobs.** To avoid editing yammr's config after every restart, keep
+the key in a private file and have the script read it. Create the file once:
+
+```bash
+openssl rand -base64 32 > ~/.vllm-kimi-key
+chmod 600 ~/.vllm-kimi-key
+```
+
+Then, in the script, replace the line that starts `VLLM_API_KEY=` with:
+
+```bash
+VLLM_API_KEY="$(cat "${HOME}/.vllm-kimi-key")"
+```
+
+and delete the `api_key=` line from the banner so the key is not written to the log.
+
+**If the path inside the container changes.** Two lines in the script mention `python3.14`. That
+is the Python version inside the container image. If a newer image uses a different version, the
+job fails with a "no such file or directory" error for that path; update the number in both
+places.
+
+**The tunnel on a cluster.** In [section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel) the
+tunnel client runs on the same machine as the model server. On a cluster it normally runs
+somewhere that stays up between jobs and can reach the GPU node, such as a service or login
+node; ask your administrators where long-running connections are permitted. Two things change:
+
+- In the `ssh`/`autossh` command and in `yammr-tunnel.service`, the forwarding option becomes
+  `-R 127.0.0.1:30000:gpu-node-01.your.site:8000` (the node's name in place of the second
+  `127.0.0.1`).
+- If you cannot install a systemd service there, run the `autossh` command from step 5 inside
+  `tmux`, or as a user-level service with `systemctl --user`.
+
 ---
 
 ## 11. Connect the two with a reverse SSH tunnel
@@ -918,6 +1043,9 @@ service keeps running), and repeat the tests from step 8.
 
 The GPU node will log in to the AWS host as a special user that can do exactly one thing: ask the
 AWS host to listen on its own port 30000 and send the traffic back down the connection.
+
+If the model runs as a Slurm job, read "The tunnel on a cluster" at the end of
+[section 10](#alternative-a-slurm-cluster-with-apptainer) first.
 
 ### Step 1: a restricted account on the AWS host
 
@@ -1271,7 +1399,7 @@ The first three rows were observed on a laptop build; the others are inferred fr
 | `403` `forbidden` | The path is not one of the four yammr relays | See [section 12](#12-first-sign-in-and-first-request) |
 | `502` `Connection refused at upstream` | Nothing is answering on `127.0.0.1:30000` | Tunnel or vLLM is down; run tests 1 and 2 above. yammr answers `502` even for a bad token when the upstream is down. |
 | `504` `Timeout connecting to upstream` | The model took longer than `response_timeout_ms` to start answering | Raise it, or use `"stream": true` |
-| `401` whose body does not mention "Invalid token" | vLLM rejected yammr's key | `api_token` in yammr's config and `VLLM_API_KEY` on the GPU node differ |
+| `401` whose body does not mention "Invalid token" | vLLM rejected yammr's key | `api_token` in yammr's config and `VLLM_API_KEY` on the GPU node differ. With the Slurm script, every new job has a new key unless you fixed it. |
 | `502 Bad Gateway`, an HTML page from nginx | yammr is not running | `sudo systemctl status yammr` |
 | `413 Request Entity Too Large` | Request body over 8 MB | Send less, or smaller images |
 | A streamed answer stops part-way | No data for longer than `response_timeout_ms`, or nginx's `proxy_read_timeout` | Raise both |
@@ -1367,6 +1495,8 @@ notes are what will turn "not yet run" into "tested" in the next version of this
 - [ ] Section 10, step 7: note the image tag that worked, and how long loading took.
 - [ ] Section 10, step 8: model list and a reply; `401` without the key.
 - [ ] Section 10, step 9: the service survives a reboot.
+- [ ] Section 10, Slurm alternative (if used): job starts, banner printed, model list returned;
+      note the image and Python version that worked.
 
 **Tunnel and end to end**
 
@@ -1423,6 +1553,8 @@ notes are what will turn "not yet run" into "tested" in the next version of this
 - ROCm documentation and release notes: <https://rocm.docs.amd.com/en/latest/>
 - ROCm in Docker: <https://rocm.docs.amd.com/projects/install-on-linux/en/latest/how-to/docker.html>
 - `amd-smi` command reference: <https://rocm.docs.amd.com/projects/amdsmi/en/latest/how-to/amdsmi-cli-tool.html>
+- Slurm `sbatch` manual: <https://slurm.schedmd.com/sbatch.html>
+- Apptainer user guide: <https://apptainer.org/docs/user/latest/>
 - Hugging Face command-line tool: <https://huggingface.co/docs/huggingface_hub/en/guides/cli>
 - OpenAI API reference (the request format): <https://platform.openai.com/docs/api-reference/chat>
 

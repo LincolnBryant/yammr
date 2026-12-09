@@ -152,20 +152,26 @@ machine.</p>
 not set up a web service, single sign-on, or a model server before.
 Every step says which machine to type on, gives the command, and tells
 you what you should see.</p>
-<p><strong>How much of this has been tested.</strong> yammr itself was
-built and exercised on a laptop while writing this guide (start-up, the
+<p><strong>How much of this has been tested.</strong> Sections 4 to 10
+were run as written on an AWS host on 9 December 2026, at
+<code>https://test001.mit-orcd-yammr.org</code>. That covers the HTTPS
+test site, the yammr build and service, yammr behind nginx, and a real
+Globus sign-in that ended with an API token. yammr itself was also built
+and exercised on a laptop while writing this guide (start-up, the
 redirect to Globus, API tokens, relaying and streaming to a stand-in
-model server, shutdown). Nothing here has yet been run on the real AWS
-host, the real GPU node, or with a real Globus login. Each section
-carries one of two labels:</p>
+model server, shutdown). The GPU node, the tunnel, and requests to a
+real model have not yet been run. Each section carries one of three
+labels:</p>
 <ul>
+<li><strong>Status: tested on AWS</strong> — the commands were run as
+written on that host.</li>
 <li><strong>Status: tested on a laptop build</strong> — the yammr
 behaviour described was observed.</li>
 <li><strong>Status: not yet run</strong> — written from documentation
 and source code; expect to adjust details.</li>
 </ul>
-<p><a href="#17-validation-checklist">Section 17</a> collects the
-not-yet-run steps into a checklist.</p>
+<p><a href="#17-validation-checklist">Section 17</a> collects the checks
+for every stage into one list.</p>
 <h2 id="contents">Contents</h2>
 <ol type="1">
 <li><a href="#1-what-you-are-building">What you are building</a></li>
@@ -501,8 +507,8 @@ yammr and sign-in on that site, without any model behind it. Sections 11
 and 12 add the model. You can stop and check at the end of each.</p>
 <hr />
 <h2 id="4-set-up-the-aws-host">4. Set up the AWS host</h2>
-<p><strong>Status: not yet run.</strong> These are standard AWS console
-steps.</p>
+<p><strong>Status: tested on AWS.</strong> These are standard AWS
+console steps.</p>
 <h3 id="launch-the-instance">Launch the instance</h3>
 <p>In the AWS console, go to <strong>EC2 → Instances → Launch
 instances</strong> and choose:</p>
@@ -702,8 +708,12 @@ are set each time you log in to the AWS host.</p></li>
 <hr />
 <h2 id="5-test-site-https-with-nginx-and-certbot">5. Test site: HTTPS
 with nginx and certbot</h2>
-<p><strong>Status: not yet run.</strong> The nginx version numbers and
-repository details were read from nginx.org on 9 December 2026.</p>
+<p><strong>Status: tested on AWS</strong>, where the install gave nginx
+1.30.9. One line has moved since that run:
+<code>server_tokens off</code> now sits above the <code>server</code>
+block, because inside it the setting did not cover the redirect that
+certbot adds. The nginx version numbers and repository details were read
+from nginx.org on 9 December 2026.</p>
 <p>All commands are on the <strong>[AWS host]</strong> unless marked
 otherwise.</p>
 <p>Before installing anything of yammr&#39;s, put a one-line test page on
@@ -768,13 +778,15 @@ what the site serves, which for now is one line of text:</p>
 
 sudo tee /etc/nginx/conf.d/yammr.conf &gt; /dev/null &lt;&lt;&#39;EOF&#39;
 # The site. certbot adds the HTTPS lines to this file; do not add ssl_ lines by hand.
+
+# Do not advertise the nginx version. Kept outside the server block so that it
+# also covers the redirect that certbot adds.
+server_tokens off;
+
 server {
     listen 80;
     listen [::]:80;
     server_name yammr.example.org;
-
-    # Do not advertise the nginx version.
-    server_tokens off;
 
     # yammr reads a request body in one piece, up to 8 MB.
     client_max_body_size 8m;
@@ -828,6 +840,10 @@ curl -sI &quot;http://$YAMMR_HOST/&quot; | grep -i -E &#39;^(HTTP|Location)&#39;
 <p>You should see the test line again, this time fetched over HTTPS,
 then a <code>301</code> line and a <code>Location</code> line that
 starts with <code>https://</code>.</p>
+<p>To check that the version is hidden on both ports:</p>
+<pre class="bash"><code>curl -sI &quot;http://$YAMMR_HOST/&quot; &quot;https://$YAMMR_HOST/&quot; | grep -i &#39;^Server&#39;</code></pre>
+<p>You should see <code>Server: nginx</code> twice, with no number after
+it.</p>
 <p>Open <code>https://yammr.example.org/</code> in a browser. You should
 see the same line of text, with a padlock in the address bar.</p>
 <h3 id="what-you-have-now">What you have now</h3>
@@ -870,9 +886,10 @@ are.</p>
 renews itself.</p>
 <hr />
 <h2 id="6-register-yammr-with-globus">6. Register yammr with Globus</h2>
-<p><strong>Status: not yet run.</strong> The page names below follow
-Globus&#39;s current developer guide. If the screens look different, the
-fields to look for are the same.</p>
+<p><strong>Status: tested on AWS.</strong> A registration made this way
+was used for a complete sign-in. The page names below follow Globus&#39;s
+current developer guide. If the screens look different, the fields to
+look for are the same.</p>
 <p>You are creating an <em>application registration</em>: a record at
 Globus that says &quot;an application called yammr exists, it lives at this
 address, and here is its password.&quot;</p>
@@ -992,9 +1009,8 @@ document and finds the rest itself.</p>
 <hr />
 <h2 id="7-install-erlang-and-build-yammr">7. Install Erlang and build
 yammr</h2>
-<p><strong>Status: build tested on a laptop</strong> (macOS, Erlang/OTP
-29, rebar3 3.28). <strong>The Amazon Linux commands are not yet
-run.</strong></p>
+<p><strong>Status: tested on AWS.</strong> The build was also tested on
+a laptop (macOS, Erlang/OTP 29, rebar3 3.28).</p>
 <p>yammr is written in Erlang. Amazon Linux 2023 does not package a new
 enough version (yammr needs Erlang/OTP 27 or later; the add-on
 repository has 26), so you build Erlang from source. This is a one-time
@@ -1071,9 +1087,8 @@ cat /opt/yammr/releases/0.9.0/sys.config</code></pre>
 <p>You should see <code>[{kernel, [{logger_level, notice}]}].</code></p>
 <hr />
 <h2 id="8-configure-yammr">8. Configure yammr</h2>
-<p><strong>Status: tested on a laptop build</strong> (the configuration
-keys and their effects). <strong>The Amazon Linux commands are not yet
-run.</strong></p>
+<p><strong>Status: tested on AWS.</strong> The configuration keys and
+their effects were also tested on a laptop build.</p>
 <p>All commands are on the <strong>[AWS host]</strong>.</p>
 <h3 id="a-dedicated-user-and-directories">A dedicated user and
 directories</h3>
@@ -1218,9 +1233,10 @@ character.</td>
 <code>/etc/yammr/config.toml</code>, which is where you just put it.</p>
 <hr />
 <h2 id="9-run-yammr-as-a-service">9. Run yammr as a service</h2>
-<p><strong>Status: tested on a laptop build</strong> (start, stop, and
-failure behaviour of the release). <strong>The systemd unit is not yet
-run.</strong></p>
+<p><strong>Status: tested on AWS.</strong> Start, stop, and failure
+behaviour of the release were also tested on a laptop build. The
+expected answer from <code>/v1/models</code> below was corrected after
+the AWS run.</p>
 <p>All commands are on the <strong>[AWS host]</strong>.</p>
 <p>Install the unit file and start the service:</p>
 <pre class="bash"><code>sudo cp ~/yammr/docs/examples/yammr.service /etc/systemd/system/yammr.service
@@ -1234,9 +1250,11 @@ starts it immediately.</p>
 <pre class="bash"><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; http://127.0.0.1:4434/
 curl -s http://127.0.0.1:4434/v1/models</code></pre>
 <p>You should see <code>200</code>, then:</p>
-<pre class="json"><code>{&quot;error&quot;:{&quot;message&quot;:&quot;Invalid token&quot;,&quot;type&quot;:&quot;Unauthorized&quot;}}</code></pre>
-<p>That error is correct: you asked for the model list without a
-token.</p>
+<pre class="json"><code>{&quot;error&quot;:{&quot;message&quot;:&quot;Connection refused at upstream&quot;,&quot;type&quot;:&quot;Bad Gateway&quot;}}</code></pre>
+<p>That error is correct: no model server is connected yet, and yammr
+looks for one before it checks the token. Once the tunnel is up (<a href="#12-connect-the-two-with-a-reverse-ssh-tunnel">section 12</a>),
+the same command answers <code>Invalid token</code> instead, because you
+sent no token.</p>
 <p>Look at the log:</p>
 <pre class="bash"><code>sudo journalctl -u yammr -n 30 --no-pager</code></pre>
 <p>One warning is expected and harmless:</p>
@@ -1256,7 +1274,9 @@ management ports listen on this machine only;</li>
 </ul>
 <hr />
 <h2 id="10-put-yammr-behind-nginx">10. Put yammr behind nginx</h2>
-<p><strong>Status: not yet run.</strong></p>
+<p><strong>Status: tested on AWS</strong>, including a complete Globus
+sign-in. The expected answer from <code>/v1/models</code> below was
+corrected after that run.</p>
 <p>All commands are on the <strong>[AWS host]</strong> unless marked
 otherwise.</p>
 <p>The HTTPS site from <a href="#5-test-site-https-with-nginx-and-certbot">section 5</a> still
@@ -1274,9 +1294,9 @@ without dropping anyone&#39;s connection.</p>
 <p><strong>[laptop]</strong> Check that HTTPS now reaches yammr:</p>
 <pre class="bash"><code>curl -s -o /dev/null -w &#39;%{http_code}\n&#39; &quot;https://$YAMMR_HOST/&quot;
 curl -s &quot;https://$YAMMR_HOST/v1/models&quot;</code></pre>
-<p>You should see <code>200</code>, then the same &quot;Invalid token&quot; error
-as in <a href="#9-run-yammr-as-a-service">section 9</a>, this time
-through nginx.</p>
+<p>You should see <code>200</code>, then the same &quot;Connection refused at
+upstream&quot; error as in <a href="#9-run-yammr-as-a-service">section 9</a>,
+this time through nginx.</p>
 <p>Open <code>https://yammr.example.org/</code> in a browser. You should
 see yammr&#39;s sign-in page with a padlock in the address bar. If you still
 see the test line, see &quot;Web server and certificate problems&quot; in <a href="#15-troubleshooting">section 15</a>.</p>
@@ -1335,10 +1355,11 @@ You should be taken to Globus, then your institution&#39;s login, then back
 to a yammr dashboard showing your name. If not, see <a href="#15-troubleshooting">section 15</a>, and consider <a href="#19-appendix-a-try-sign-in-on-your-laptop-first">Appendix A</a> to
 narrow it down.</p>
 <blockquote>
-<p><strong>This is the step most likely to need attention.</strong> A
-real Globus login has not yet been tried with yammr. One specific
-concern is noted in <a href="#15-troubleshooting">section 15</a> under
-&quot;Token exchange failed&quot;.</p>
+<p><strong>This worked on the AWS test host.</strong> A real Globus
+login completed there on 9 December 2026 and ended with an API token. It
+is still the step with the most parts that must agree: the redirect
+registered at Globus, <code>client_redirect_uri</code>, the client ID
+and secret, and the address in the browser.</p>
 </blockquote>
 <hr />
 <h2 id="11-gpu-node-serve-kimi-k3-with-vllm">11. GPU node: serve Kimi-K3
@@ -1924,8 +1945,9 @@ working.</p>
 <hr />
 <h2 id="13-first-sign-in-and-first-request">13. First sign-in and first
 request</h2>
-<p><strong>Status: the yammr side was tested on a laptop build against a
-stand-in model server. Not yet run end to end.</strong></p>
+<p><strong>Status: getting a token was tested on AWS. The requests were
+tested on a laptop build against a stand-in model server, and not yet
+with a real model.</strong></p>
 <h3 id="get-a-token">Get a token</h3>
 <ol type="1">
 <li><strong>[laptop]</strong> Open
@@ -2330,8 +2352,7 @@ registered at Globus differ</td>
 </tr>
 <tr>
 <td>Log: <code>Token exchange failed: ...</code></td>
-<td>Usually a wrong client secret or client ID. See also the note
-below.</td>
+<td>Usually a wrong client secret or client ID</td>
 <td>Re-copy both from Globus</td>
 </tr>
 <tr>
@@ -2362,14 +2383,13 @@ that you browse over HTTPS</td>
 </tbody>
 </table>
 <blockquote>
-<p><strong>A known uncertainty: &quot;Token exchange failed&quot; with a signature
-or key error.</strong> Globus signs its identity tokens with an
-algorithm called RS512. A different project that uses Globus needed
-special handling because Globus&#39;s published key list labelled its key
-differently. Whether the library yammr uses (<code>oidcc</code>) is
-affected has not been tested. On a laptop build yammr did load Globus&#39;s
-configuration and build the sign-in redirect correctly; the step after
-login is the untested part. If you hit this, the log line after
+<p><strong>A concern that did not come true: &quot;Token exchange failed&quot;
+with a signature or key error.</strong> Globus signs its identity tokens
+with an algorithm called RS512. A different project that uses Globus
+needed special handling because Globus&#39;s published key list labelled its
+key differently. The library yammr uses (<code>oidcc</code>) needed
+nothing extra: a complete Globus sign-in worked on the AWS test host on
+9 December 2026. If you do see this error, the log line after
 <code>Token exchange failed:</code> is what a developer needs to
 see.</p>
 </blockquote>
@@ -2530,6 +2550,16 @@ nginx.org</td>
 again</td>
 </tr>
 <tr>
+<td><code>Server: nginx/1.30.9</code> or another number in a reply,
+where it should be just <code>nginx</code></td>
+<td><code>server_tokens off</code> is inside the <code>server</code>
+block, so it does not cover the redirect certbot added</td>
+<td>In <code>/etc/nginx/conf.d/yammr.conf</code>, move the
+<code>server_tokens off;</code> line to the top of the file, above the
+first <code>server {</code>, then <code>sudo nginx -t</code> and
+<code>sudo systemctl reload nginx</code></td>
+</tr>
+<tr>
 <td>A &quot;Welcome to nginx&quot; page</td>
 <td>The packaged default site is answering</td>
 <td>Empty <code>/etc/nginx/conf.d/default.conf</code> as in <a href="#5-test-site-https-with-nginx-and-certbot">section 5</a>, check
@@ -2673,8 +2703,10 @@ upgrading</td>
 <hr />
 <h2 id="17-validation-checklist">17. Validation checklist</h2>
 <p>Work through this on the real machines. Tick each line or note what
-you had to change; those notes are what will turn &quot;not yet run&quot; into
-&quot;tested&quot; in the next version of this guide.</p>
+you had to change; those notes are what turn &quot;not yet run&quot; into &quot;tested&quot;
+in the next version of this guide. Sections 4 to 10 have been run once
+on AWS (see the status labels). The GPU node and tunnel lines have not
+been run anywhere.</p>
 <p><strong>AWS host</strong></p>
 <ul class="task-list">
 <li><label><input type="checkbox"></input>Section 4: instance up,
@@ -2689,7 +2721,8 @@ note the key prompts you saw.</label></li>
 passes; the test line is returned over plain HTTP.</label></li>
 <li><label><input type="checkbox"></input>Section 5: certbot succeeds; the
 test line is returned over HTTPS; HTTP redirects;
-<code>certbot renew --dry-run</code> passes.</label></li>
+<code>certbot renew --dry-run</code> passes; the <code>Server</code>
+header shows no version on either port.</label></li>
 <li><label><input type="checkbox"></input>Section 7: Erlang builds; the
 <code>erl</code> check prints <code>OTP 29</code> and an OpenSSL
 line.</label></li>
@@ -2698,13 +2731,15 @@ line.</label></li>
 assembled&quot;.</label></li>
 <li><label><input type="checkbox"></input>Section 9:
 <code>systemctl status yammr</code> is active; local <code>curl</code>
-gives <code>200</code> then &quot;Invalid token&quot;.</label></li>
+gives <code>200</code> then &quot;Connection refused at
+upstream&quot;.</label></li>
 <li><label><input type="checkbox"></input>Section 9:
 <code>sudo systemctl stop yammr</code> returns within a few
 seconds.</label></li>
 <li><label><input type="checkbox"></input>Section 10: <code>nginx -t</code>
 passes after <code>site.conf</code> is replaced; HTTPS gives
-<code>200</code> and then &quot;Invalid token&quot; from yammr.</label></li>
+<code>200</code> and then &quot;Connection refused at upstream&quot; from
+yammr.</label></li>
 </ul>
 <p><strong>Globus</strong></p>
 <ul class="task-list">
@@ -2810,12 +2845,12 @@ Portal): <a href="https://github.com/christophernhill/orcd-rental-deployment/blo
 <h2 id="19-appendix-a-try-sign-in-on-your-laptop-first">19. Appendix A:
 try sign-in on your laptop first</h2>
 <p><strong>Status: tested on a laptop build up to the redirect to
-Globus. The login itself is not yet run.</strong></p>
+Globus. The login itself has been run on AWS but not on a
+laptop.</strong></p>
 <p>Globus allows <code>http://localhost</code> as a redirect for
 testing. This lets you check the Globus registration and yammr&#39;s sign-in
-before any AWS work, and it is the quickest way to settle the
-uncertainty described in <a href="#15-troubleshooting">section
-15</a>.</p>
+before any AWS work, and it is a quick way to narrow down a sign-in
+problem from <a href="#15-troubleshooting">section 15</a>.</p>
 <ol type="1">
 <li><p>At Globus, make sure
 <code>http://localhost:4434/yammr/auth/callback</code> is in the

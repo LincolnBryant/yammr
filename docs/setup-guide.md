@@ -16,7 +16,7 @@ node, or with a real Globus login. Each section carries one of two labels:
 - **Status: tested on a laptop build** — the yammr behaviour described was observed.
 - **Status: not yet run** — written from documentation and source code; expect to adjust details.
 
-[Section 16](#16-validation-checklist) collects the not-yet-run steps into a checklist.
+[Section 17](#17-validation-checklist) collects the not-yet-run steps into a checklist.
 
 ## Contents
 
@@ -24,21 +24,22 @@ node, or with a real Globus login. Each section carries one of two labels:
 2. [Background: how the pieces work](#2-background-how-the-pieces-work)
 3. [Before you start](#3-before-you-start)
 4. [Set up the AWS host](#4-set-up-the-aws-host)
-5. [Register yammr with Globus](#5-register-yammr-with-globus)
-6. [Install Erlang and build yammr](#6-install-erlang-and-build-yammr)
-7. [Configure yammr](#7-configure-yammr)
-8. [Run yammr as a service](#8-run-yammr-as-a-service)
-9. [HTTPS with nginx and certbot](#9-https-with-nginx-and-certbot)
-10. [GPU node: serve Kimi-K3 with vLLM](#10-gpu-node-serve-kimi-k3-with-vllm)
-11. [Connect the two with a reverse SSH tunnel](#11-connect-the-two-with-a-reverse-ssh-tunnel)
-12. [First sign-in and first request](#12-first-sign-in-and-first-request)
-13. [Operating the service](#13-operating-the-service)
-14. [Troubleshooting](#14-troubleshooting)
-15. [Security checklist and known limitations](#15-security-checklist-and-known-limitations)
-16. [Validation checklist](#16-validation-checklist)
-17. [References](#17-references)
-18. [Appendix A: try sign-in on your laptop first](#18-appendix-a-try-sign-in-on-your-laptop-first)
-19. [Appendix B: what changes on newer yammr branches](#19-appendix-b-what-changes-on-newer-yammr-branches)
+5. [Test site: HTTPS with nginx and certbot](#5-test-site-https-with-nginx-and-certbot)
+6. [Register yammr with Globus](#6-register-yammr-with-globus)
+7. [Install Erlang and build yammr](#7-install-erlang-and-build-yammr)
+8. [Configure yammr](#8-configure-yammr)
+9. [Run yammr as a service](#9-run-yammr-as-a-service)
+10. [Put yammr behind nginx](#10-put-yammr-behind-nginx)
+11. [GPU node: serve Kimi-K3 with vLLM](#11-gpu-node-serve-kimi-k3-with-vllm)
+12. [Connect the two with a reverse SSH tunnel](#12-connect-the-two-with-a-reverse-ssh-tunnel)
+13. [First sign-in and first request](#13-first-sign-in-and-first-request)
+14. [Operating the service](#14-operating-the-service)
+15. [Troubleshooting](#15-troubleshooting)
+16. [Security checklist and known limitations](#16-security-checklist-and-known-limitations)
+17. [Validation checklist](#17-validation-checklist)
+18. [References](#18-references)
+19. [Appendix A: try sign-in on your laptop first](#19-appendix-a-try-sign-in-on-your-laptop-first)
+20. [Appendix B: what changes on newer yammr branches](#20-appendix-b-what-changes-on-newer-yammr-branches)
 
 ---
 
@@ -81,16 +82,28 @@ it.
 
 ### Placeholders
 
-Replace these wherever they appear:
+The guide uses example values in place of yours. You set most of them once, as environment
+variables, in [section 4](#your-settings-as-environment-variables). Commands then pick them up, so
+you can paste the commands as they are.
+
+| In commands | In text and file contents | Your value |
+|---|---|---|
+| `$YAMMR_HOST` | `yammr.example.org` | The public DNS name you choose for the service |
+| `$YAMMR_EMAIL` | `you@example.org` | Your email address |
+| `$AWS_PUBLIC_IP` | `AWS_PUBLIC_IP` | The Elastic IP address of the AWS host |
+| `$YAMMR_SSH_KEY` | `your-key.pem` | The key file for logging in to the AWS host |
+| `$YAMMR_REPO_URL` | `YAMMR_REPO_URL` | The Git address of the yammr copy that contains this guide |
+
+Where the guide shows a web address or the contents of a file, such as
+`https://yammr.example.org/`, read your own name in place of the example.
+
+Three secrets are not set as variables. You paste them into a configuration file when the guide
+says so:
 
 | Placeholder | Replace with |
 |---|---|
-| `yammr.example.org` | The public DNS name you choose for the service |
-| `you@example.org` | Your email address |
-| `AWS_PUBLIC_IP` | The Elastic IP address of the AWS host |
-| `YOUR_CLIENT_ID`, `YOUR_CLIENT_SECRET` | The values Globus gives you in [section 5](#5-register-yammr-with-globus) |
-| `UPSTREAM_API_KEY` | A random key you generate in [section 10](#10-gpu-node-serve-kimi-k3-with-vllm) |
-| `YAMMR_REPO_URL` | The Git address of the yammr copy that contains this guide |
+| `YOUR_CLIENT_ID`, `YOUR_CLIENT_SECRET` | The values Globus gives you in [section 6](#6-register-yammr-with-globus) |
+| `UPSTREAM_API_KEY` | A random key you generate in [section 11](#11-gpu-node-serve-kimi-k3-with-vllm) |
 
 ---
 
@@ -110,7 +123,7 @@ yammr has two jobs.
 It is early-stage software (its own README calls it "prototype-level code"). In the version this
 guide uses it has one model server behind it, no usage limits, no usage accounting, and no
 administrator screen. The usage numbers on the dashboard are placeholders. [Section
-15](#15-security-checklist-and-known-limitations) lists what that means for you.
+16](#16-security-checklist-and-known-limitations) lists what that means for you.
 
 ### How sign-in works
 
@@ -167,21 +180,22 @@ You need:
 - [ ] A **Globus account** linked to your institution, to register the application. If you have
       registered an application before, you can reuse the same Globus *project*.
 - [ ] **Administrator (sudo) access on the GPU node**, or a cluster administrator who will run the
-      steps in sections 10 and 11 with you. The node needs Docker, the AMD GPU driver, and about
+      steps in sections 11 and 12 with you. The node needs Docker, the AMD GPU driver, and about
       2 TB of free fast disk.
 - [ ] **Outbound SSH (port 22) allowed** from the GPU node to the internet. Test it later in
-      [section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel).
+      [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel).
 - [ ] A copy of **yammr that includes this guide**. The guide depends on a few changes that are
       not in the original project's `main` branch (see [section
-      6](#6-install-erlang-and-build-yammr)).
+      7](#7-install-erlang-and-build-yammr)).
 
 **Time.** Allow two to three hours for the AWS host and yammr. The model download is about
 1.56 TB: roughly 3.5 hours on a 1 Gbit/s link, a day and a half on 100 Mbit/s. Start it early
-([section 10](#10-gpu-node-serve-kimi-k3-with-vllm), "Download the model") and do the AWS work
+([section 11](#11-gpu-node-serve-kimi-k3-with-vllm), "Download the model") and do the AWS work
 while it runs.
 
-**A suggested order.** Sections 4 to 9 give you a working website with sign-in, without any model
-behind it. Sections 10 and 11 add the model. You can stop and check at the end of each.
+**A suggested order.** Sections 4 and 5 give you a plain HTTPS test site, with nothing of yammr on
+it yet. Sections 6 to 10 put yammr and sign-in on that site, without any model behind it. Sections
+11 and 12 add the model. You can stop and check at the end of each.
 
 ---
 
@@ -208,7 +222,7 @@ Under **Network settings**, create a security group with exactly these inbound r
 | Type | Port | Source | Purpose |
 |---|---|---|---|
 | SSH | 22 | Your own IP address | You, administering the machine |
-| SSH | 22 | The GPU node's public IP address | The tunnel (add this in [section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel)) |
+| SSH | 22 | The GPU node's public IP address | The tunnel (add this in [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel)) |
 | HTTP | 80 | 0.0.0.0/0 | Certificate checks, and redirecting to HTTPS |
 | HTTPS | 443 | 0.0.0.0/0 | The service |
 
@@ -229,15 +243,86 @@ Under **Network settings**, create a security group with exactly these inbound r
    TTL:   300
    ```
 
-3. **[laptop]** Check that the name resolves, then log in:
+### Your settings, as environment variables
+
+You now know the values that are particular to your installation. Put them in one small file, so
+that the commands in the rest of this guide can be pasted as they are.
+
+**[laptop]** Create the file `~/yammr-env.sh` in a text editor (for example
+`nano ~/yammr-env.sh`) with these five lines, changing each value to your own:
+
+```bash
+export YAMMR_HOST="yammr.example.org"
+export YAMMR_EMAIL="you@example.org"
+export AWS_PUBLIC_IP="203.0.113.10"
+export YAMMR_SSH_KEY="$HOME/.ssh/your-key.pem"
+export YAMMR_REPO_URL="https://github.com/YOUR-ACCOUNT/yammr.git"
+```
+
+| Variable | Set it to | Used on |
+|---|---|---|
+| `YAMMR_HOST` | The public DNS name of the service | laptop, AWS host, GPU node |
+| `YAMMR_EMAIL` | Your email address. certbot gives it to Let's Encrypt when it asks for the certificate. | AWS host |
+| `AWS_PUBLIC_IP` | The Elastic IP address you allocated above | laptop |
+| `YAMMR_SSH_KEY` | Where you keep the key pair file from "Launch the instance" | laptop |
+| `YAMMR_REPO_URL` | The Git address of the yammr copy that contains this guide. If you do not have one yet, leave the example; [section 7](#7-install-erlang-and-build-yammr) gives another way. | AWS host |
+
+Load the file and check it:
+
+```bash
+source ~/yammr-env.sh
+echo "$YAMMR_HOST $YAMMR_EMAIL $AWS_PUBLIC_IP"
+chmod 400 "$YAMMR_SSH_KEY"
+```
+
+You should see your three values on one line. `chmod 400` makes the key file readable by you
+alone; `ssh` refuses a key that other people can read. An error from `chmod` means the path in
+`YAMMR_SSH_KEY` is wrong.
+
+Three things to know about these variables:
+
+- **They last only as long as the terminal window.** In a new window on the laptop, run
+  `source ~/yammr-env.sh` again before pasting commands.
+- **Each machine needs its own copy.** The next steps copy the file to the AWS host. The GPU node
+  needs only `YAMMR_HOST`, which you set there in
+  [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel).
+- **No secrets go in this file.** The Globus client secret and the upstream key go straight into
+  protected configuration files later.
+
+To change a value later, edit the file on each machine that has it and run `source ~/yammr-env.sh`
+again.
+
+### Log in to the AWS host
+
+1. **[laptop]** Check that the name resolves:
 
    ```bash
-   dig +short yammr.example.org
-   ssh -i your-key.pem ec2-user@yammr.example.org
+   dig +short "$YAMMR_HOST"
+   echo "$AWS_PUBLIC_IP"
    ```
 
-   You should see `AWS_PUBLIC_IP` from `dig`, and a shell prompt like
-   `[ec2-user@ip-172-31-30-191 ~]$` from `ssh`. DNS changes can take a few minutes to appear.
+   You should see the same address twice. DNS changes can take a few minutes to appear.
+
+2. **[laptop]** Copy the settings file to the AWS host, then log in:
+
+   ```bash
+   scp -i "$YAMMR_SSH_KEY" ~/yammr-env.sh "ec2-user@$YAMMR_HOST:"
+   ssh -i "$YAMMR_SSH_KEY" "ec2-user@$YAMMR_HOST"
+   ```
+
+   The first connection asks whether to trust the host; answer `yes`. After `ssh` you should see
+   a shell prompt like `[ec2-user@ip-172-31-30-191 ~]$`.
+
+3. **[AWS host]** Make every login load the settings, load them now, and check:
+
+   ```bash
+   echo 'source ~/yammr-env.sh' >> ~/.bashrc
+   source ~/yammr-env.sh
+   echo "$YAMMR_HOST $YAMMR_EMAIL"
+   ```
+
+   You should see your DNS name and your email address. From now on they are set each time you
+   log in to the AWS host.
 
 4. **[AWS host]** Bring the system up to date:
 
@@ -247,7 +332,193 @@ Under **Network settings**, create a security group with exactly these inbound r
 
 ---
 
-## 5. Register yammr with Globus
+## 5. Test site: HTTPS with nginx and certbot
+
+**Status: not yet run.** The nginx version numbers and repository details were read from
+nginx.org on 9 December 2026.
+
+All commands are on the **[AWS host]** unless marked otherwise.
+
+Before installing anything of yammr's, put a one-line test page on the AWS host and serve it over
+HTTPS. This proves the DNS name, the security group, nginx, and the certificate while there is
+little else to go wrong. Globus ([section 6](#6-register-yammr-with-globus)) only sends people
+back to an `https://` address, so it helps to have that address working first. In
+[section 10](#10-put-yammr-behind-nginx) you swap the test page for yammr; nothing else about the
+site changes.
+
+nginx receives connections from the internet on ports 80 and 443. certbot obtains a free
+certificate from Let's Encrypt and renews it automatically.
+
+### Install nginx from nginx.org
+
+Amazon Linux has its own nginx package, which can lag behind the nginx project's releases. This
+host faces the internet, so take nginx from the project's own package repository, which carries
+the current stable release.
+
+```bash
+sudo tee /etc/yum.repos.d/nginx.repo > /dev/null <<'EOF'
+[nginx-stable]
+name=nginx stable repo
+baseurl=https://nginx.org/packages/amzn/2023/$basearch/
+gpgcheck=1
+enabled=1
+gpgkey=https://nginx.org/keys/nginx_signing.key
+module_hotfixes=true
+priority=9
+EOF
+
+sudo dnf install nginx
+```
+
+`priority=9` tells `dnf` to prefer this repository to Amazon's. `gpgcheck=1` makes it refuse a
+package that the nginx project did not sign.
+
+`dnf` asks you to confirm the install, and then to accept nginx's signing keys. Before answering
+`y` to a key, check that the fingerprint it shows is one of these three (the spacing may differ):
+
+```
+8540 A6F1 8833 A80E 9C16 53A4 2FD2 1310 B49F 6B46
+573B FD6B 3D8F BC64 1079 A6AB ABF5 BD82 7BD9 BF62
+9E9B E90E ACBC DE69 FE9B 204C BCDC D8A3 8D88 A2B3
+```
+
+They are published at <https://nginx.org/en/linux_packages.html>. If a fingerprint is not in the
+list, answer `N` and stop.
+
+Check the version:
+
+```bash
+nginx -v
+```
+
+You should see `nginx version: nginx/1.30.8` or a later number. Versions before 1.30.7 lack fixes
+for serious flaws in nginx's HTTP/2 code. This guide does not turn HTTP/2 on, but a server on the
+internet should not carry known flaws. If the number is lower, `dnf` installed Amazon's package
+instead; see "Web server and certificate problems" in [section 15](#15-troubleshooting).
+
+Then install certbot and its nginx add-on:
+
+```bash
+sudo dnf install -y certbot python3-certbot-nginx
+```
+
+### Create the test site
+
+The nginx package comes with a "Welcome to nginx" site. Empty its file, so the only site on this
+host is yours:
+
+```bash
+echo '# Intentionally empty. The site is in yammr.conf.' | sudo tee /etc/nginx/conf.d/default.conf
+```
+
+Empty the file instead of deleting it: a deleted file comes back the next time the nginx package
+is updated.
+
+Now create two files. The first describes the site. The second says what the site serves, which
+for now is one line of text:
+
+```bash
+sudo mkdir -p /etc/nginx/yammr.d
+
+sudo tee /etc/nginx/conf.d/yammr.conf > /dev/null <<'EOF'
+# The site. certbot adds the HTTPS lines to this file; do not add ssl_ lines by hand.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name yammr.example.org;
+
+    # Do not advertise the nginx version.
+    server_tokens off;
+
+    # yammr reads a request body in one piece, up to 8 MB.
+    client_max_body_size 8m;
+
+    # What the site serves: a test page at first, yammr later.
+    include /etc/nginx/yammr.d/*.conf;
+}
+EOF
+
+sudo tee /etc/nginx/yammr.d/site.conf > /dev/null <<'EOF'
+# Test page. Section 10 of the setup guide replaces this file with the yammr settings.
+location / {
+    default_type text/plain;
+    return 200 "yammr test page: nginx is working.\n";
+}
+EOF
+
+sudo sed -i "s/yammr.example.org/${YAMMR_HOST:?}/" /etc/nginx/conf.d/yammr.conf
+grep server_name /etc/nginx/conf.d/yammr.conf
+sudo nginx -t
+sudo systemctl enable --now nginx
+```
+
+The `sed` line puts your DNS name into the site file, and `grep` shows the result: you should see
+`server_name` followed by your own name. `${YAMMR_HOST:?}` means "the value of `YAMMR_HOST`, and
+stop with an error if it is not set". If you get that error, run `source ~/yammr-env.sh` and
+repeat the line. `nginx -t` checks the files and should end with `test is successful`.
+
+The site file only handles plain HTTP. That is deliberate: certbot edits it to add HTTPS. If you
+add certificate lines by hand first, nginx refuses to start because the certificate does not
+exist yet.
+
+**[laptop]** Check that plain HTTP reaches the test page:
+
+```bash
+curl -s "http://$YAMMR_HOST/"
+```
+
+You should see `yammr test page: nginx is working.`
+
+### Get the certificate
+
+```bash
+sudo certbot --nginx -d "$YAMMR_HOST" -m "$YAMMR_EMAIL" --agree-tos --redirect
+```
+
+certbot proves to Let's Encrypt that you control the name (which is why port 80 must be open to
+the world), installs the certificate, and rewrites `/etc/nginx/conf.d/yammr.conf` so that the
+site answers on port 443 and port 80 redirects to it. You should see
+`Successfully deployed certificate`.
+
+Turn on automatic renewal and test it:
+
+```bash
+sudo systemctl enable --now certbot-renew.timer
+sudo certbot renew --dry-run
+```
+
+### Check HTTPS
+
+**[laptop]**
+
+```bash
+curl -s "https://$YAMMR_HOST/"
+curl -sI "http://$YAMMR_HOST/" | grep -i -E '^(HTTP|Location)'
+```
+
+You should see the test line again, this time fetched over HTTPS, then a `301` line and a
+`Location` line that starts with `https://`.
+
+Open `https://yammr.example.org/` in a browser. You should see the same line of text, with a
+padlock in the address bar.
+
+### What you have now
+
+| File | What it holds | Who changes it |
+|---|---|---|
+| `/etc/yum.repos.d/nginx.repo` | Where `dnf` gets nginx and its updates | Nobody |
+| `/etc/nginx/conf.d/yammr.conf` | The site: its name, ports, and certificate lines | certbot, once, just now |
+| `/etc/nginx/yammr.d/site.conf` | What the site serves | You, in [section 10](#10-put-yammr-behind-nginx) |
+| `/etc/letsencrypt/` | The certificate and its renewal settings | certbot |
+
+`sudo cat /etc/nginx/conf.d/yammr.conf` now shows lines ending `# managed by Certbot`, and a
+second `server` block that redirects port 80. Leave them as they are.
+
+The host can stay like this for as long as you need. The certificate renews itself.
+
+---
+
+## 6. Register yammr with Globus
 
 **Status: not yet run.** The page names below follow Globus's current developer guide. If the
 screens look different, the fields to look for are the same.
@@ -270,7 +541,14 @@ called yammr exists, it lives at this address, and here is its password."
    | Pre-select Identity Provider | The same institution |
    | Native App | Leave unticked |
 
-   If you plan to try [Appendix A](#18-appendix-a-try-sign-in-on-your-laptop-first), add a second
+   To get the redirect address with your own name in it, ready to copy, run this on the
+   **[laptop]**:
+
+   ```bash
+   echo "https://$YAMMR_HOST/yammr/auth/callback"
+   ```
+
+   If you plan to try [Appendix A](#19-appendix-a-try-sign-in-on-your-laptop-first), add a second
    redirect on its own line: `http://localhost:4434/yammr/auth/callback`.
 
 5. Press **Register App**. You land on the application's page, which shows a **Client UUID**.
@@ -278,7 +556,7 @@ called yammr exists, it lives at this address, and here is its password."
 6. Press **Add Client Secret**, give it a description such as `aws host`, and copy the secret
    **now**. It is shown once. That is `YOUR_CLIENT_SECRET`.
 
-Keep both values somewhere safe (a password manager) until [section 7](#7-configure-yammr).
+Keep both values somewhere safe (a password manager) until [section 8](#8-configure-yammr).
 
 ### Things to get right
 
@@ -312,7 +590,7 @@ itself.
 
 ---
 
-## 6. Install Erlang and build yammr
+## 7. Install Erlang and build yammr
 
 **Status: build tested on a laptop** (macOS, Erlang/OTP 29, rebar3 3.28). **The Amazon Linux
 commands are not yet run.**
@@ -364,7 +642,7 @@ You should see `rebar 3.28` or later.
 
 ```bash
 cd ~
-git clone YAMMR_REPO_URL yammr
+git clone "$YAMMR_REPO_URL" yammr
 cd yammr
 git checkout globus-setup-guide
 git log -1 --oneline
@@ -373,12 +651,13 @@ git log -1 --oneline
 > **Which copy of yammr?** This guide needs changes that are on the `globus-setup-guide` branch
 > and not (yet) in the original project. They make the sign-in cookie survive the trip to Globus
 > and back, let you choose which scopes are requested, let yammr run behind nginx, and make it
-> shut down cleanly. `YAMMR_REPO_URL` is wherever that branch has been published, for example
-> your fork on GitHub. If it has not been published yet, copy it from the laptop that has it:
+> shut down cleanly. `$YAMMR_REPO_URL`, from your settings file, is wherever that branch has been
+> published, for example your fork on GitHub. If it has not been published yet, skip the
+> `git clone` line and copy the branch from the laptop that has it:
 >
 > ```bash
 > # [laptop]
-> rsync -a --exclude _build path/to/yammr/ ec2-user@yammr.example.org:yammr/
+> rsync -a --exclude _build -e "ssh -i $YAMMR_SSH_KEY" path/to/yammr/ "ec2-user@$YAMMR_HOST:yammr/"
 > ```
 
 ### Build and install
@@ -420,7 +699,7 @@ You should see `[{kernel, [{logger_level, notice}]}].`
 
 ---
 
-## 7. Configure yammr
+## 8. Configure yammr
 
 **Status: tested on a laptop build** (the configuration keys and their effects). **The Amazon
 Linux commands are not yet run.**
@@ -446,13 +725,20 @@ Start from the example that comes with this guide:
 
 ```bash
 sudo install -o yammr -g yammr -m 600 ~/yammr/docs/examples/config.globus.toml.example /etc/yammr/config.toml
+sudo sed -i "s/yammr.example.org/${YAMMR_HOST:?}/" /etc/yammr/config.toml
+sudo grep -n "$YAMMR_HOST" /etc/yammr/config.toml
+sudo ls -l /etc/yammr/config.toml
 sudo nano /etc/yammr/config.toml
 ```
+
+The `sed` line puts your DNS name into the file. `grep` should show it on two lines, `public_url`
+and `client_redirect_uri`. `ls` should show `-rw-------` and `yammr yammr`.
 
 Mode `600` means only the `yammr` user can read it. That matters because the Globus client secret
 and the upstream key are written in this file in plain text.
 
-Edit it to look like this, with your own values:
+In the editor, fill in `client_id` and `client_secret`. The file should then look like this,
+with your own name where this shows `yammr.example.org`:
 
 ```toml
 [server]
@@ -476,7 +762,7 @@ scopes = ["openid", "profile", "email"]
 ```
 
 You do not have `UPSTREAM_API_KEY` yet. Leave the placeholder; you fill it in during
-[section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel). yammr starts and sign-in works
+[section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel). yammr starts and sign-in works
 without it.
 
 > **Do not use `priv/yammr-sample.toml`.** That file in the yammr source describes settings the
@@ -504,7 +790,7 @@ it looks in `/etc/yammr/config.toml`, which is where you just put it.
 
 ---
 
-## 8. Run yammr as a service
+## 9. Run yammr as a service
 
 **Status: tested on a laptop build** (start, stop, and failure behaviour of the release). **The
 systemd unit is not yet run.**
@@ -551,7 +837,7 @@ yammr: TLS listener disabled, missing [server] keys: [cert_path,key_path,tls_por
 ```
 
 If the service is not running, the log will show an Erlang "crash report". These are long, but
-the cause is usually in the first few lines. See [section 14](#14-troubleshooting).
+the cause is usually in the first few lines. See [section 15](#15-troubleshooting).
 
 What the unit file does, briefly:
 
@@ -562,93 +848,71 @@ What the unit file does, briefly:
 
 ---
 
-## 9. HTTPS with nginx and certbot
+## 10. Put yammr behind nginx
 
 **Status: not yet run.**
 
-All commands are on the **[AWS host]**.
+All commands are on the **[AWS host]** unless marked otherwise.
 
-nginx receives connections from the internet on ports 80 and 443 and passes them to yammr. certbot
-obtains a free certificate from Let's Encrypt and renews it automatically.
+The HTTPS site from [section 5](#5-test-site-https-with-nginx-and-certbot) still serves its test
+page. Now make it pass requests to yammr. Only the file that says what the site serves changes.
+The certificate and the rest of the site stay as they are.
 
-### Install and configure nginx
+### Replace the test page with yammr
 
 ```bash
-sudo dnf install -y nginx certbot python3-certbot-nginx
-sudo cp ~/yammr/docs/examples/nginx-yammr.conf /etc/nginx/conf.d/yammr.conf
-sudo sed -i 's/yammr.example.org/YOUR.REAL.NAME/' /etc/nginx/conf.d/yammr.conf
+sudo cp ~/yammr/docs/examples/nginx-yammr-proxy.conf /etc/nginx/yammr.d/site.conf
 sudo nginx -t
-sudo systemctl enable --now nginx
+sudo systemctl reload nginx
 ```
 
-Replace `YOUR.REAL.NAME` with your DNS name before running the `sed` line. `nginx -t` should end
-with `test is successful`.
+`nginx -t` should end with `test is successful`. `reload` applies the change without dropping
+anyone's connection.
 
-The file you copied only handles plain HTTP. That is deliberate: certbot edits it to add HTTPS.
-If you add certificate lines by hand first, nginx refuses to start because the certificate does
-not exist yet.
-
-**[laptop]** Check that plain HTTP reaches yammr through nginx:
+**[laptop]** Check that HTTPS now reaches yammr:
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' http://yammr.example.org/
+curl -s -o /dev/null -w '%{http_code}\n' "https://$YAMMR_HOST/"
+curl -s "https://$YAMMR_HOST/v1/models"
 ```
 
-You should see `200`.
-
-### Get the certificate
-
-```bash
-sudo certbot --nginx -d yammr.example.org -m you@example.org --agree-tos --redirect
-```
-
-certbot proves to Let's Encrypt that you control the name (which is why port 80 must be open to
-the world), installs the certificate, and rewrites the nginx file so that port 80 redirects to
-443. You should see `Successfully deployed certificate`.
-
-Turn on automatic renewal and test it:
-
-```bash
-sudo systemctl enable --now certbot-renew.timer
-sudo certbot renew --dry-run
-```
-
-**[laptop]** Check HTTPS:
-
-```bash
-curl -s -o /dev/null -w '%{http_code}\n' https://yammr.example.org/
-curl -sI http://yammr.example.org/ | head -3
-```
-
-You should see `200`, then a `301` redirect whose `Location` starts with `https://`.
+You should see `200`, then the same "Invalid token" error as in
+[section 9](#9-run-yammr-as-a-service), this time through nginx.
 
 Open `https://yammr.example.org/` in a browser. You should see yammr's sign-in page with a
-padlock in the address bar.
+padlock in the address bar. If you still see the test line, see "Web server and certificate
+problems" in [section 15](#15-troubleshooting).
 
 ### Why the nginx file has these lines
 
 | Line | Reason |
 |---|---|
+| `proxy_pass http://127.0.0.1:4434` | Sends every request to yammr, on this machine. |
 | `proxy_buffering off` | Model answers are streamed word by word. With buffering on, nginx would hold them and deliver everything at the end. |
+| `gzip off` | Compression holds a streamed answer back too: a browser can receive it in one piece at the end even when `curl` shows it arriving gradually. The nginx.org package leaves compression off; this line keeps it off for yammr if someone later turns it on for the whole server. |
 | `proxy_read_timeout 600s` | nginx otherwise drops a connection that is silent for 60 seconds. A large model can take longer to begin. |
-| `client_max_body_size 8m` | yammr reads each request in one piece of at most 8 MB. This makes nginx give a clear "too large" error instead. |
+| `proxy_http_version 1.1` and `proxy_set_header Connection ""` | nginx talks to yammr with HTTP/1.1 and reuses connections. Stating it keeps the behaviour the same on any nginx version. |
 | `proxy_set_header Host $host` | Passes the public name through. |
+
+One more line that matters is in `/etc/nginx/conf.d/yammr.conf`, from section 5:
+`client_max_body_size 8m`. yammr reads each request in one piece of at most 8 MB. This makes
+nginx give a clear "too large" error instead.
 
 ### Try sign-in now
 
 You have everything needed for sign-in, even with no model connected. Press **Continue with
 single sign-on** on the sign-in page. You should be taken to Globus, then your institution's
 login, then back to a yammr dashboard showing your name. If not, see
-[section 14](#14-troubleshooting), and consider
-[Appendix A](#18-appendix-a-try-sign-in-on-your-laptop-first) to narrow it down.
+[section 15](#15-troubleshooting), and consider
+[Appendix A](#19-appendix-a-try-sign-in-on-your-laptop-first) to narrow it down.
 
 > **This is the step most likely to need attention.** A real Globus login has not yet been tried
-> with yammr. One specific concern is noted in [section 14](#14-troubleshooting) under "Token
+> with yammr. One specific concern is noted in [section 15](#15-troubleshooting) under "Token
 > exchange failed".
 
 ---
 
-## 10. GPU node: serve Kimi-K3 with vLLM
+## 11. GPU node: serve Kimi-K3 with vLLM
 
 **Status: not yet run.** The commands come from the vLLM recipe for this exact model and
 hardware, and from AMD's documentation, as read on 7 December 2026. GPU software moves quickly:
@@ -1024,7 +1288,7 @@ is the Python version inside the container image. If a newer image uses a differ
 job fails with a "no such file or directory" error for that path; update the number in both
 places.
 
-**The tunnel on a cluster.** In [section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel) the
+**The tunnel on a cluster.** In [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel) the
 tunnel client runs on the same machine as the model server. On a cluster it normally runs
 somewhere that stays up between jobs and can reach the GPU node, such as a service or login
 node; ask your administrators where long-running connections are permitted. Two things change:
@@ -1037,7 +1301,7 @@ node; ask your administrators where long-running connections are permitted. Two 
 
 ---
 
-## 11. Connect the two with a reverse SSH tunnel
+## 12. Connect the two with a reverse SSH tunnel
 
 **Status: not yet run.**
 
@@ -1045,7 +1309,7 @@ The GPU node will log in to the AWS host as a special user that can do exactly o
 AWS host to listen on its own port 30000 and send the traffic back down the connection.
 
 If the model runs as a Slurm job, read "The tunnel on a cluster" at the end of
-[section 10](#alternative-a-slurm-cluster-with-apptainer) first.
+[section 11](#alternative-a-slurm-cluster-with-apptainer) first.
 
 ### Step 1: a restricted account on the AWS host
 
@@ -1109,7 +1373,15 @@ addresses, ask your network team for the range.
 
 ### Step 4: try the tunnel by hand
 
-**[GPU node]**
+**[GPU node]** Tell this machine the public name of the AWS host. Use your real name:
+
+```bash
+export YAMMR_HOST="yammr.example.org"
+```
+
+This lasts until you close the terminal. Repeat it if you log in again before finishing step 5.
+
+Then open the tunnel:
 
 ```bash
 sudo -u yammr-tunnel ssh -N \
@@ -1117,7 +1389,7 @@ sudo -u yammr-tunnel ssh -N \
     -o ExitOnForwardFailure=yes \
     -i /home/yammr-tunnel/.ssh/id_ed25519 \
     -R 127.0.0.1:30000:127.0.0.1:8000 \
-    yammr-tunnel@yammr.example.org
+    "yammr-tunnel@$YAMMR_HOST"
 ```
 
 It should print a line about adding the host to the list of known hosts, then sit silently. That
@@ -1145,7 +1417,7 @@ with `Ctrl-c`.
 ```bash
 sudo apt install -y autossh
 sudo cp ~/yammr/docs/examples/yammr-tunnel.service /etc/systemd/system/yammr-tunnel.service
-sudo sed -i 's/yammr.example.org/YOUR.REAL.NAME/' /etc/systemd/system/yammr-tunnel.service
+sudo sed -i "s/yammr.example.org/${YAMMR_HOST:?}/" /etc/systemd/system/yammr-tunnel.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now yammr-tunnel
 sudo systemctl status yammr-tunnel --no-pager
@@ -1174,7 +1446,7 @@ Restarting signs everyone out of the website; API tokens keep working.
 
 ---
 
-## 12. First sign-in and first request
+## 13. First sign-in and first request
 
 **Status: the yammr side was tested on a laptop build against a stand-in model server. Not yet
 run end to end.**
@@ -1195,12 +1467,13 @@ in.
 **[laptop]**
 
 ```bash
+source ~/yammr-env.sh
 export YAMMR_API_KEY="yk_...paste yours..."
 
-curl https://yammr.example.org/v1/models \
+curl "https://$YAMMR_HOST/v1/models" \
     -H "Authorization: Bearer $YAMMR_API_KEY"
 
-curl https://yammr.example.org/v1/chat/completions \
+curl "https://$YAMMR_HOST/v1/chat/completions" \
     -H "Authorization: Bearer $YAMMR_API_KEY" \
     -H "Content-Type: application/json" \
     -d '{"model": "kimi-k3", "messages": [{"role": "user", "content": "Say hello in five words."}]}'
@@ -1211,7 +1484,7 @@ You should see the model list, then a reply.
 To watch the answer arrive piece by piece, add `"stream": true` and `-N`:
 
 ```bash
-curl -N https://yammr.example.org/v1/chat/completions \
+curl -N "https://$YAMMR_HOST/v1/chat/completions" \
     -H "Authorization: Bearer $YAMMR_API_KEY" \
     -H "Content-Type: application/json" \
     -d '{"model": "kimi-k3", "stream": true, "messages": [{"role": "user", "content": "Count to ten slowly."}]}'
@@ -1219,7 +1492,7 @@ curl -N https://yammr.example.org/v1/chat/completions \
 
 You should see a series of `data: {...}` lines appearing one after another, ending with
 `data: [DONE]`. If they all appear at once at the end, see "streaming" in
-[section 14](#14-troubleshooting).
+[section 15](#15-troubleshooting).
 
 From Python, with the `openai` package (`pip install openai`):
 
@@ -1262,7 +1535,7 @@ Two things to know about Kimi-K3 through this route, from the vLLM recipe:
 
 ---
 
-## 13. Operating the service
+## 14. Operating the service
 
 **Status: yammr commands tested on a laptop build; the rest not yet run.**
 
@@ -1279,6 +1552,7 @@ Two things to know about Kimi-K3 through this route, from the vLLM recipe:
 | Model server log | GPU node | `sudo journalctl -u vllm-kimi -f` |
 | GPU use | GPU node | `docker exec vllm-kimi amd-smi monitor` |
 | Certificate dates | AWS host | `sudo certbot certificates` |
+| Update nginx | AWS host | `sudo dnf upgrade nginx`, then `nginx -v` |
 
 yammr has no request log of its own. nginx's access log is the record of who connected and when,
 by IP address.
@@ -1323,7 +1597,7 @@ sudo sed -i 's/logger_level, warning/logger_level, notice/' /opt/yammr/releases/
 sudo systemctl start yammr
 ```
 
-Read [Appendix B](#19-appendix-b-what-changes-on-newer-yammr-branches) before moving to a newer
+Read [Appendix B](#20-appendix-b-what-changes-on-newer-yammr-branches) before moving to a newer
 branch: some setting names change.
 
 ### Change a secret
@@ -1336,7 +1610,7 @@ branch: some setting names change.
 
 ---
 
-## 14. Troubleshooting
+## 15. Troubleshooting
 
 Start by finding out *which link is broken*. Work from the model outward:
 
@@ -1345,10 +1619,19 @@ Start by finding out *which link is broken*. Work from the model outward:
 | 1 | `curl -s http://127.0.0.1:8000/v1/models -H "Authorization: Bearer KEY"` | GPU node | model list |
 | 2 | `curl -s http://127.0.0.1:30000/v1/models -H "Authorization: Bearer KEY"` | AWS host | model list |
 | 3 | `curl -s http://127.0.0.1:4434/v1/models -H "Authorization: Bearer yk_..."` | AWS host | model list |
-| 4 | `curl -s https://yammr.example.org/v1/models -H "Authorization: Bearer yk_..."` | laptop | model list |
+| 4 | `curl -s "https://$YAMMR_HOST/v1/models" -H "Authorization: Bearer yk_..."` | laptop | model list |
 
 The first test that fails tells you where to look: 1 is vLLM, 2 is the tunnel, 3 is yammr, 4 is
 nginx, DNS, or the security group.
+
+### Settings and environment variables
+
+| You see | Cause | Fix |
+|---|---|---|
+| `YAMMR_HOST: parameter null or not set` | The settings are not loaded in this terminal | Laptop or AWS host: `source ~/yammr-env.sh`. GPU node: repeat the `export` line from step 4 of [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel). |
+| A command fails with an address like `https:///` or `ec2-user@`, with the name missing | As above | As above |
+| `source: ~/yammr-env.sh: No such file or directory` | The file was not copied to this machine | Repeat "Log in to the AWS host" in [section 4](#4-set-up-the-aws-host) |
+| A command uses the wrong name or address | A value in `~/yammr-env.sh` is wrong, or was changed on one machine only | Edit the file on each machine, then `source ~/yammr-env.sh` |
 
 ### yammr will not start
 
@@ -1359,7 +1642,7 @@ these phrases.
 |---|---|---|
 | `{badmatch,{error,enoent}}` and `yammr_config,load_and_parse` | The configuration file is missing | Check `/etc/yammr/config.toml` exists |
 | `{badmatch,{error,eacces}}` and `yammr_config` | The `yammr` user cannot read the file | `sudo chown yammr:yammr /etc/yammr/config.toml` |
-| `{badmatch,{error,not_found}}` and `yammr_app,oidc_config` | A required `[oidc]` setting is missing or misspelled | Compare with [section 7](#7-configure-yammr) |
+| `{badmatch,{error,not_found}}` and `yammr_app,oidc_config` | A required `[oidc]` setting is missing or misspelled | Compare with [section 8](#8-configure-yammr) |
 | `{badmatch,{error,not_found}}` and `yammr_app,proxy_config` | A required `[upstream]` setting is missing | As above |
 | `{badmatch,{error,not_found}}` and `yammr_app,start` | `[server] port` is missing | As above |
 | A crash mentioning `tomerl` | The file is not valid TOML (often a missing quote) | Check quotes and brackets |
@@ -1380,7 +1663,7 @@ The first three rows were observed on a laptop build; the others are inferred fr
 | Log: `State did not match` or `Missing some other state/code` | Globus sent back an error instead of a code, or the reply was tampered with | Read the log line for the reason Globus gave |
 | The browser bounces between yammr and Globus without end | The short-lived sign-in cookie is being dropped | Use the `https://` address, and the same host name as in `client_redirect_uri`. Make sure you are running the `globus-setup-guide` branch. |
 | Sign-in works but the dashboard sends you back to sign-in | The session cookie is not being kept | Check `public_url` starts with `https://` and that you browse over HTTPS |
-| Log shows nothing at all about sign-in | Log level is still `warning` | Repeat "Make sign-in problems visible" in [section 6](#6-install-erlang-and-build-yammr) and restart |
+| Log shows nothing at all about sign-in | Log level is still `warning` | Repeat "Make sign-in problems visible" in [section 7](#7-install-erlang-and-build-yammr) and restart |
 
 > **A known uncertainty: "Token exchange failed" with a signature or key error.** Globus signs
 > its identity tokens with an algorithm called RS512. A different project that uses Globus needed
@@ -1396,14 +1679,15 @@ The first three rows were observed on a laptop build; the others are inferred fr
 |---|---|---|
 | `401` `Invalid token` | The `yk_` token is wrong, revoked, or replaced by a newer one | Generate a new token on the dashboard |
 | `400` with an empty body | The `Authorization` header is malformed, for example an empty variable | Check `echo $YAMMR_API_KEY` |
-| `403` `forbidden` | The path is not one of the four yammr relays | See [section 12](#12-first-sign-in-and-first-request) |
+| `403` `forbidden` | The path is not one of the four yammr relays | See [section 13](#13-first-sign-in-and-first-request) |
 | `502` `Connection refused at upstream` | Nothing is answering on `127.0.0.1:30000` | Tunnel or vLLM is down; run tests 1 and 2 above. yammr answers `502` even for a bad token when the upstream is down. |
 | `504` `Timeout connecting to upstream` | The model took longer than `response_timeout_ms` to start answering | Raise it, or use `"stream": true` |
 | `401` whose body does not mention "Invalid token" | vLLM rejected yammr's key | `api_token` in yammr's config and `VLLM_API_KEY` on the GPU node differ. With the Slurm script, every new job has a new key unless you fixed it. |
 | `502 Bad Gateway`, an HTML page from nginx | yammr is not running | `sudo systemctl status yammr` |
 | `413 Request Entity Too Large` | Request body over 8 MB | Send less, or smaller images |
 | A streamed answer stops part-way | No data for longer than `response_timeout_ms`, or nginx's `proxy_read_timeout` | Raise both |
-| Streaming answers arrive all at once | nginx is buffering | Check `proxy_buffering off` survived certbot's edit of `/etc/nginx/conf.d/yammr.conf` |
+| Streaming answers arrive all at once | nginx is buffering or compressing | `sudo nginx -T \| grep -E 'proxy_buffering\|gzip'` should show `proxy_buffering off;` and `gzip off;`. If not, repeat the `cp` in [section 10](#10-put-yammr-behind-nginx). |
+| Streaming works with `curl` but a browser gets the answer in one piece | nginx is compressing the stream | As above; look for a `gzip on;` someone added |
 
 ### Tunnel problems
 
@@ -1414,35 +1698,41 @@ On the **[GPU node]**, `sudo journalctl -u yammr-tunnel -n 30 --no-pager` shows 
 | `Connection timed out` | The security group does not allow the GPU node's address, or your site blocks outbound SSH | Recheck the address with `curl -s https://checkip.amazonaws.com`; ask your network team about outbound port 22 |
 | `Permission denied (publickey)` | The public key on the AWS host does not match, or file permissions are wrong | Recheck `authorized_keys` (one line, mode 600, owned by `yammr-tunnel`) |
 | `remote port forwarding failed for listen port 30000` | The port is already taken by an older tunnel, or `PermitListen` does not match | On the AWS host: `sudo ss -ltnp \| grep 30000`; wait a minute for a stale session to clear |
-| `Host key verification failed` | The AWS host was rebuilt and has a new identity | On the GPU node: `sudo -u yammr-tunnel ssh-keygen -R yammr.example.org`, then repeat step 4 of [section 11](#11-connect-the-two-with-a-reverse-ssh-tunnel) |
+| `Host key verification failed` | The AWS host was rebuilt and has a new identity | On the GPU node: `sudo -u yammr-tunnel ssh-keygen -R "$YAMMR_HOST"`, then repeat step 4 of [section 12](#12-connect-the-two-with-a-reverse-ssh-tunnel) |
 
 ### Web server and certificate problems
 
 | You see | Cause | Fix |
 |---|---|---|
-| certbot: challenge failed | DNS does not point at the AWS host yet, or port 80 is closed | `dig +short yammr.example.org`; check the security group |
+| certbot: challenge failed | DNS does not point at the AWS host yet, or port 80 is closed | `dig +short "$YAMMR_HOST"`; check the security group |
 | nginx `502` only when SELinux is enforcing | SELinux forbids nginx from connecting to yammr | `sudo setsebool -P httpd_can_network_connect 1` |
 | Browser warns about the certificate | You are using the IP address or a different name | Use the exact DNS name |
+| `nginx -v` shows a version below 1.30.7 | `dnf` installed Amazon's package, not the one from nginx.org | Check `/etc/yum.repos.d/nginx.repo` against [section 5](#5-test-site-https-with-nginx-and-certbot), then `sudo dnf upgrade nginx` and look at `nginx -v` again |
+| A "Welcome to nginx" page | The packaged default site is answering | Empty `/etc/nginx/conf.d/default.conf` as in [section 5](#5-test-site-https-with-nginx-and-certbot), check `server_name` in `/etc/nginx/conf.d/yammr.conf`, then `sudo systemctl reload nginx` |
+| certbot: could not find a matching server block | `server_name` in `/etc/nginx/conf.d/yammr.conf` is not the name given to `-d` | Fix the name, `sudo nginx -t`, `sudo systemctl reload nginx`, and run certbot again |
+| The test line still appears after [section 10](#10-put-yammr-behind-nginx) | `site.conf` was not replaced, or nginx was not reloaded | Repeat the three commands in section 10 |
 
 ---
 
-## 15. Security checklist and known limitations
+## 16. Security checklist and known limitations
 
 ### Checklist
 
 - [ ] Security group allows only ports 22 (from two known addresses), 80, and 443.
 - [ ] Port 4434 is **not** reachable from outside: from your laptop,
-      `curl -m 5 http://yammr.example.org:4434/` times out.
+      `curl -m 5 "http://$YAMMR_HOST:4434/"` times out.
 - [ ] `/etc/yammr/config.toml` is mode 600 and owned by `yammr`.
 - [ ] "Required Identity" is set on the Globus registration.
 - [ ] The redirect list at Globus contains only addresses you use.
 - [ ] vLLM is published on `127.0.0.1` only: from another machine at your site,
       `curl -m 5 http://GPU-NODE:8000/v1/models` fails.
 - [ ] The `yammr-tunnel` account on the AWS host cannot get a shell:
-      `ssh yammr-tunnel@yammr.example.org` from the GPU node does not give a prompt.
+      `ssh "yammr-tunnel@$YAMMR_HOST"` from the GPU node does not give a prompt.
 - [ ] The Globus client secret, the upstream key, and backups are stored in a password manager,
       not in email or Git.
 - [ ] `sudo certbot renew --dry-run` succeeds.
+- [ ] `nginx -v` reports 1.30.8 or later, and `dnf info nginx` names the `nginx-stable`
+      repository.
 - [ ] System updates are applied regularly on both machines (`sudo dnf upgrade`,
       `sudo apt upgrade`).
 
@@ -1456,18 +1746,18 @@ These are properties of the software in the version this guide uses, not mistake
 | Users are identified by the `email` claim only | Anyone for whom Globus reports no email is treated as one shared user called `unknown` | Keep the `email` scope; watch for `unknown` in the log |
 | No quotas, rate limits, or usage accounting | One user can occupy the whole model; dashboard usage figures are placeholders | Use vLLM's `--max-num-seqs` as a ceiling; review nginx logs |
 | One token per user, with no expiry | A leaked token works until revoked | Ask users to regenerate periodically |
-| One model server | No fail-over, no choice of models | See [Appendix B](#19-appendix-b-what-changes-on-newer-yammr-branches) |
+| One model server | No fail-over, no choice of models | See [Appendix B](#20-appendix-b-what-changes-on-newer-yammr-branches) |
 | Sessions held in memory | A restart signs web users out | Restart at quiet times |
 | Secrets in the config file in plain text | Anyone who can read the file has them | Keep mode 600; restrict who has sudo |
 | Listens on all interfaces, unencrypted | Relies on the security group | Never open 4434 |
 | No health-check address | Monitoring must use `/` (expect 200) | |
 | Request body limit of 8 MB; query strings are not forwarded | Very large image requests fail | |
 | Hidden `/system` page shows made-up models | Cosmetic | Ignore it |
-| No automated tests | Upgrades may break things | Re-run [section 16](#16-validation-checklist) after upgrading |
+| No automated tests | Upgrades may break things | Re-run [section 17](#17-validation-checklist) after upgrading |
 
 ---
 
-## 16. Validation checklist
+## 17. Validation checklist
 
 Work through this on the real machines. Tick each line or note what you had to change; those
 notes are what will turn "not yet run" into "tested" in the next version of this guide.
@@ -1475,42 +1765,50 @@ notes are what will turn "not yet run" into "tested" in the next version of this
 **AWS host**
 
 - [ ] Section 4: instance up, `dig` returns the Elastic IP, SSH works.
-- [ ] Section 6: Erlang builds; the `erl` check prints `OTP 29` and an OpenSSL line.
-- [ ] Section 6: `rebar3 as prod release` ends with "Release successfully assembled".
-- [ ] Section 8: `systemctl status yammr` is active; local `curl` gives `200` then "Invalid token".
-- [ ] Section 8: `sudo systemctl stop yammr` returns within a few seconds.
-- [ ] Section 9: `nginx -t` passes; certbot succeeds; HTTPS gives `200`; HTTP redirects.
+- [ ] Section 4: `~/yammr-env.sh` is on the AWS host, and a fresh login there shows the right
+      `$YAMMR_HOST`.
+- [ ] Section 5: `dnf` takes nginx from nginx.org; `nginx -v` reports 1.30.8 or later; note the
+      key prompts you saw.
+- [ ] Section 5: `nginx -t` passes; the test line is returned over plain HTTP.
+- [ ] Section 5: certbot succeeds; the test line is returned over HTTPS; HTTP redirects;
+      `certbot renew --dry-run` passes.
+- [ ] Section 7: Erlang builds; the `erl` check prints `OTP 29` and an OpenSSL line.
+- [ ] Section 7: `rebar3 as prod release` ends with "Release successfully assembled".
+- [ ] Section 9: `systemctl status yammr` is active; local `curl` gives `200` then "Invalid token".
+- [ ] Section 9: `sudo systemctl stop yammr` returns within a few seconds.
+- [ ] Section 10: `nginx -t` passes after `site.conf` is replaced; HTTPS gives `200` and then
+      "Invalid token" from yammr.
 
 **Globus**
 
-- [ ] Section 5: registration created as described; note any field names that differed.
-- [ ] Section 9: sign-in completes and the dashboard shows your name.
+- [ ] Section 6: registration created as described; note any field names that differed.
+- [ ] Section 10: sign-in completes and the dashboard shows your name.
 - [ ] The dashboard shows `https://yammr.example.org/v1` and model `kimi-k3` in its examples.
 - [ ] Sign-in is refused for an account without an identity at your institution.
 
 **GPU node**
 
-- [ ] Section 10, steps 1 to 3: eight GPUs visible on the host and inside a container.
-- [ ] Section 10, step 5: download completes, about 1.5 T on disk.
-- [ ] Section 10, step 7: note the image tag that worked, and how long loading took.
-- [ ] Section 10, step 8: model list and a reply; `401` without the key.
-- [ ] Section 10, step 9: the service survives a reboot.
-- [ ] Section 10, Slurm alternative (if used): job starts, banner printed, model list returned;
+- [ ] Section 11, steps 1 to 3: eight GPUs visible on the host and inside a container.
+- [ ] Section 11, step 5: download completes, about 1.5 T on disk.
+- [ ] Section 11, step 7: note the image tag that worked, and how long loading took.
+- [ ] Section 11, step 8: model list and a reply; `401` without the key.
+- [ ] Section 11, step 9: the service survives a reboot.
+- [ ] Section 11, Slurm alternative (if used): job starts, banner printed, model list returned;
       note the image and Python version that worked.
 
 **Tunnel and end to end**
 
-- [ ] Section 11, step 4: manual tunnel works; model list visible from the AWS host.
-- [ ] Section 11, step 5: the service reconnects after `sudo systemctl restart sshd` on the AWS
+- [ ] Section 12, step 4: manual tunnel works; model list visible from the AWS host.
+- [ ] Section 12, step 5: the service reconnects after `sudo systemctl restart sshd` on the AWS
       host.
-- [ ] Section 12: token generated; `curl` model list, a reply, and a streamed reply that arrives
+- [ ] Section 13: token generated; `curl` model list, a reply, and a streamed reply that arrives
       gradually.
-- [ ] Section 12: a request that takes more than a minute to start answering still succeeds.
-- [ ] Section 15: every line of the security checklist.
+- [ ] Section 13: a request that takes more than a minute to start answering still succeeds.
+- [ ] Section 16: every line of the security checklist.
 
 ---
 
-## 17. References
+## 18. References
 
 **yammr**
 
@@ -1531,6 +1829,8 @@ notes are what will turn "not yet run" into "tested" in the next version of this
 
 - Amazon Linux 2023 user guide: <https://docs.aws.amazon.com/linux/al2023/ug/>
 - EC2 security groups: <https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-security-groups.html>
+- nginx packages for Linux, including Amazon Linux 2023: <https://nginx.org/en/linux_packages.html>
+- nginx security advisories (which versions fix what): <https://nginx.org/en/security_advisories.html>
 - nginx reverse proxy guide: <https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/>
 - certbot instructions: <https://certbot.eff.org/instructions>
 - Let's Encrypt, how it works: <https://letsencrypt.org/how-it-works/>
@@ -1566,17 +1866,17 @@ notes are what will turn "not yet run" into "tested" in the next version of this
 
 ---
 
-## 18. Appendix A: try sign-in on your laptop first
+## 19. Appendix A: try sign-in on your laptop first
 
 **Status: tested on a laptop build up to the redirect to Globus. The login itself is not yet
 run.**
 
 Globus allows `http://localhost` as a redirect for testing. This lets you check the Globus
 registration and yammr's sign-in before any AWS work, and it is the quickest way to settle the
-uncertainty described in [section 14](#14-troubleshooting).
+uncertainty described in [section 15](#15-troubleshooting).
 
 1. At Globus, make sure `http://localhost:4434/yammr/auth/callback` is in the registration's
-   redirect list ([section 5](#5-register-yammr-with-globus)).
+   redirect list ([section 6](#6-register-yammr-with-globus)).
 2. **[laptop]** Install Erlang and rebar3. On a Mac: `brew install erlang rebar3`.
 3. In the yammr directory, create `local.toml` (files ending `.toml` are ignored by Git, so the
    secret will not be committed):
@@ -1621,7 +1921,7 @@ No model server is needed for this test. API requests would return `502`.
 
 ---
 
-## 19. Appendix B: what changes on newer yammr branches
+## 20. Appendix B: what changes on newer yammr branches
 
 This guide is based on yammr's `main` branch as of 4 November 2026 (commit `e6a0d51`) plus the
 changes on `globus-setup-guide`. The original project has newer work in progress. Checked on
@@ -1635,9 +1935,9 @@ changes on `globus-setup-guide`. The original project has newer work in progress
 None of these branches contains the changes this guide depends on. If you move to a newer
 version:
 
-1. Re-check [section 7](#7-configure-yammr) against that version's `config.toml.example`.
+1. Re-check [section 8](#8-configure-yammr) against that version's `config.toml.example`.
 2. Confirm the sign-in cookie is still "lax" (in `src/yammr_auth_handler.erl`).
-3. Re-run the [validation checklist](#16-validation-checklist).
+3. Re-run the [validation checklist](#17-validation-checklist).
 
 ### What the `globus-setup-guide` branch changes in yammr
 

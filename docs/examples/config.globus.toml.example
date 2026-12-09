@@ -1,5 +1,6 @@
 # /etc/yammr/config.toml  (AWS host)   owner yammr, mode 600
-# Replace every value in CAPITALS and every yammr.example.org.
+# Replace every value in CAPITALS, and the example host name in public_url and
+# client_redirect_uri (the setup guide does the host name with a sed command).
 
 [server]
 # yammr's own listener. nginx forwards to this; users never reach it directly.

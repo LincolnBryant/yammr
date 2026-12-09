@@ -644,11 +644,11 @@ You should see `rebar 3.28` or later.
 cd ~
 git clone "$YAMMR_REPO_URL" yammr
 cd yammr
-git checkout globus-setup-guide
+git checkout cnh/globus-setup-guide
 git log -1 --oneline
 ```
 
-> **Which copy of yammr?** This guide needs changes that are on the `globus-setup-guide` branch
+> **Which copy of yammr?** This guide needs changes that are on the `cnh/globus-setup-guide` branch
 > and not (yet) in the original project. They make the sign-in cookie survive the trip to Globus
 > and back, let you choose which scopes are requested, let yammr run behind nginx, and make it
 > shut down cleanly. `$YAMMR_REPO_URL`, from your settings file, is wherever that branch has been
@@ -1661,7 +1661,7 @@ The first three rows were observed on a laptop build; the others are inferred fr
 | Back at yammr's sign-in page with "Sign-in didn't complete" | The exchange with Globus failed | Read the log; see the next two rows |
 | Log: `Token exchange failed: ...` | Usually a wrong client secret or client ID. See also the note below. | Re-copy both from Globus |
 | Log: `State did not match` or `Missing some other state/code` | Globus sent back an error instead of a code, or the reply was tampered with | Read the log line for the reason Globus gave |
-| The browser bounces between yammr and Globus without end | The short-lived sign-in cookie is being dropped | Use the `https://` address, and the same host name as in `client_redirect_uri`. Make sure you are running the `globus-setup-guide` branch. |
+| The browser bounces between yammr and Globus without end | The short-lived sign-in cookie is being dropped | Use the `https://` address, and the same host name as in `client_redirect_uri`. Make sure you are running the `cnh/globus-setup-guide` branch. |
 | Sign-in works but the dashboard sends you back to sign-in | The session cookie is not being kept | Check `public_url` starts with `https://` and that you browse over HTTPS |
 | Log shows nothing at all about sign-in | Log level is still `warning` | Repeat "Make sign-in problems visible" in [section 7](#7-install-erlang-and-build-yammr) and restart |
 
@@ -1924,7 +1924,7 @@ No model server is needed for this test. API requests would return `502`.
 ## 20. Appendix B: what changes on newer yammr branches
 
 This guide is based on yammr's `main` branch as of 4 November 2026 (commit `e6a0d51`) plus the
-changes on `globus-setup-guide`. The original project has newer work in progress. Checked on
+changes on `cnh/globus-setup-guide`. The original project has newer work in progress. Checked on
 7 December 2026:
 
 | Branch | State | What would change for you |
@@ -1939,7 +1939,7 @@ version:
 2. Confirm the sign-in cookie is still "lax" (in `src/yammr_auth_handler.erl`).
 3. Re-run the [validation checklist](#17-validation-checklist).
 
-### What the `globus-setup-guide` branch changes in yammr
+### What the `cnh/globus-setup-guide` branch changes in yammr
 
 For reference, and for anyone proposing these changes to the original project:
 

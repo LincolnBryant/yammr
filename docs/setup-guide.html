@@ -1032,12 +1032,12 @@ rebar3 --version</code></pre>
 <pre class="bash"><code>cd ~
 git clone &quot;$YAMMR_REPO_URL&quot; yammr
 cd yammr
-git checkout globus-setup-guide
+git checkout cnh/globus-setup-guide
 git log -1 --oneline</code></pre>
 <blockquote>
 <p><strong>Which copy of yammr?</strong> This guide needs changes that
-are on the <code>globus-setup-guide</code> branch and not (yet) in the
-original project. They make the sign-in cookie survive the trip to
+are on the <code>cnh/globus-setup-guide</code> branch and not (yet) in
+the original project. They make the sign-in cookie survive the trip to
 Globus and back, let you choose which scopes are requested, let yammr
 run behind nginx, and make it shut down cleanly.
 <code>$YAMMR_REPO_URL</code>, from your settings file, is wherever that
@@ -2346,7 +2346,7 @@ tampered with</td>
 <td>The short-lived sign-in cookie is being dropped</td>
 <td>Use the <code>https://</code> address, and the same host name as in
 <code>client_redirect_uri</code>. Make sure you are running the
-<code>globus-setup-guide</code> branch.</td>
+<code>cnh/globus-setup-guide</code> branch.</td>
 </tr>
 <tr>
 <td>Sign-in works but the dashboard sends you back to sign-in</td>
@@ -2860,8 +2860,8 @@ stop yammr, type <code>q().</code> at the prompt.</p>
 B: what changes on newer yammr branches</h2>
 <p>This guide is based on yammr&#39;s <code>main</code> branch as of 4
 November 2026 (commit <code>e6a0d51</code>) plus the changes on
-<code>globus-setup-guide</code>. The original project has newer work in
-progress. Checked on 7 December 2026:</p>
+<code>cnh/globus-setup-guide</code>. The original project has newer work
+in progress. Checked on 7 December 2026:</p>
 <table>
 <thead>
 <tr>
@@ -2900,8 +2900,8 @@ version&#39;s <code>config.toml.example</code>.</li>
 <li>Re-run the <a href="#17-validation-checklist">validation
 checklist</a>.</li>
 </ol>
-<h3 id="what-the-globus-setup-guide-branch-changes-in-yammr">What the
-<code>globus-setup-guide</code> branch changes in yammr</h3>
+<h3 id="what-the-cnhglobus-setup-guide-branch-changes-in-yammr">What the
+<code>cnh/globus-setup-guide</code> branch changes in yammr</h3>
 <p>For reference, and for anyone proposing these changes to the original
 project:</p>
 <table>

@@ -1,0 +1,26 @@
+# /etc/systemd/system/yammr-tunnel.service  (GPU node)
+#
+# Dials out to the AWS host and asks it to listen on its own 127.0.0.1:30000,
+# sending whatever arrives there back to this machine's 127.0.0.1:8000 (vLLM).
+[Unit]
+Description=Reverse SSH tunnel from the GPU node to the yammr host
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=yammr-tunnel
+# Let systemd, not autossh, decide when to give up (never).
+Environment=AUTOSSH_GATETIME=0
+ExecStart=/usr/bin/autossh -M 0 -N \
+    -o ServerAliveInterval=30 \
+    -o ServerAliveCountMax=3 \
+    -o ExitOnForwardFailure=yes \
+    -o BatchMode=yes \
+    -i /home/yammr-tunnel/.ssh/id_ed25519 \
+    -R 127.0.0.1:30000:127.0.0.1:8000 \
+    yammr-tunnel@yammr.example.org
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

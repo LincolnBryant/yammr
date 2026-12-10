@@ -1,0 +1,76 @@
+:root {
+  --bg: #ffffff; --fg: #1f2933; --muted: #52606d; --line: #d9e2ec;
+  --panel: #f5f7fa; --code-bg: #f0f4f8; --link: #0b5cad; --accent: #c2410c;
+  --note-bg: #fff8eb; --note-line: #f59e0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181d; --fg: #e4e7eb; --muted: #9aa5b1; --line: #323f4b;
+    --panel: #1b2128; --code-bg: #1f2730; --link: #7cc0ff; --accent: #fb923c;
+    --note-bg: #2a2314; --note-line: #b7791f;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+main, body > :not(nav):not(script) { max-width: 54rem; }
+body { padding: 2rem 2rem 4rem 21rem; }
+nav#TOC {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 19rem; overflow-y: auto;
+  padding: 1.25rem 1rem 2rem; background: var(--panel); border-right: 1px solid var(--line);
+  font-size: 0.875rem; line-height: 1.35;
+}
+nav#TOC::before { content: "yammr setup guide"; display: block; font-weight: 700; font-size: 1rem; margin-bottom: 0.75rem; }
+nav#TOC ul { list-style: none; margin: 0; padding: 0; }
+nav#TOC > ul > li > ul > li { margin: 0.45rem 0; }
+nav#TOC > ul > li > a { display: none; }
+nav#TOC ul ul ul { display: none; }
+nav#TOC a { color: var(--fg); text-decoration: none; display: block; padding: 0.15rem 0.4rem; border-radius: 4px; }
+nav#TOC a:hover { background: var(--line); }
+/* The sidebar replaces the in-page contents list. */
+#contents, #contents + ol { display: none; }
+
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-size: 1.45rem; margin: 2.75rem 0 0.75rem; padding-top: 0.5rem; }
+h3 { font-size: 1.12rem; margin: 2rem 0 0.5rem; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0 0; }
+a { color: var(--link); }
+p, ul, ol, table, pre, blockquote { margin: 0 0 1rem; }
+li { margin: 0.25rem 0; }
+img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+
+code { font: 0.875em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+pre { position: relative; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.85rem 1rem; overflow-x: auto; }
+pre code { background: none; padding: 0; overflow-wrap: normal; white-space: pre; }
+button.copy {
+  position: absolute; top: 0.4rem; right: 0.4rem; font: inherit; font-size: 0.75rem;
+  padding: 0.15rem 0.55rem; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--bg); color: var(--muted); cursor: pointer; opacity: 0; transition: opacity 0.15s;
+}
+pre:hover button.copy, button.copy:focus { opacity: 1; }
+
+table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; font-size: 0.925rem; }
+th, td { border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: left; vertical-align: top; }
+th { background: var(--panel); }
+blockquote { background: var(--note-bg); border-left: 4px solid var(--note-line); border-radius: 0 8px 8px 0; padding: 0.75rem 1rem; }
+blockquote > :last-child { margin-bottom: 0; }
+ul.task-list { list-style: none; padding-left: 0.25rem; }
+ul.task-list input { margin-right: 0.5rem; }
+
+@media (max-width: 60rem) {
+  body { padding: 1rem; }
+  nav#TOC { position: static; width: auto; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 1.5rem; }
+}
+@media print {
+  body { padding: 0; font-size: 11pt; }
+  nav#TOC, button.copy { display: none; }
+  #contents, #contents + ol { display: block; }
+  pre { white-space: pre-wrap; } pre code { white-space: pre-wrap; }
+  h2 { break-after: avoid; } pre, table, img { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+nav#TOC a[href="#contents"] { display: none; }

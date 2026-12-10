@@ -10,5 +10,3 @@
 ## ERL_EPMD_ADDRESS=127.0.0.1 in the service environment so the port mapper
 ## does the same.
 -kernel inet_dist_use_interface {127,0,0,1}
-
-+C multi_time_warp

@@ -44,11 +44,9 @@ login(Req0, Opts) ->
     },
     case oidcc:create_redirect_url(yammr_oidc_provider, ClientID, ClientSecret, OidcOpts) of
         {ok, Url} ->
+            % TODO: Check lax/strict
             Req = cowboy_req:set_resp_cookie(<<"yammr_auth">>, HandshakeId, Req0, #{
                 http_only => true,
-                % Lax, not strict: the callback is a top-level navigation
-                % coming from the IdP's site, and a strict cookie is not
-                % sent on it, which loops the browser back to login.
                 secure => true,
                 same_site => lax,
                 max_age => 600,

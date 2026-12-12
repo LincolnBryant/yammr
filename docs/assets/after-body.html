@@ -1,0 +1,15 @@
+<script>
+// Copy buttons on command blocks, and tick boxes that can be ticked.
+document.querySelectorAll('pre').forEach(function (pre) {
+  var b = document.createElement('button');
+  b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+  b.addEventListener('click', function () {
+    var text = pre.querySelector('code').innerText;
+    navigator.clipboard.writeText(text).then(function () {
+      b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500);
+    });
+  });
+  pre.appendChild(b);
+});
+document.querySelectorAll('ul.task-list input[type=checkbox]').forEach(function (c) { c.disabled = false; });
+</script>

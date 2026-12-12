@@ -1,0 +1,28 @@
+# /etc/systemd/system/yammr.service  (AWS host)
+[Unit]
+Description=yammr LLM gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=yammr
+Group=yammr
+Environment=YAMMR_CONFIG_PATH=/etc/yammr/config.toml
+# The Erlang runtime keeps a small cookie file in $HOME.
+Environment=HOME=/var/lib/yammr
+# Keep Erlang's port mapper on localhost (see config/vm.args).
+Environment=ERL_EPMD_ADDRESS=127.0.0.1
+WorkingDirectory=/var/lib/yammr
+ExecStart=/opt/yammr/bin/yammr foreground
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+# Reduce what the service can touch.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

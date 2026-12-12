@@ -2,6 +2,17 @@
 
 -export([rand_token/0]).
 -export([reply_json/3]).
+-export([public_url/0]).
+
+%% The externally visible base URL ([server] public_url), without a trailing
+%% slash, or `undefined' when unset. Set it when a TLS-terminating reverse
+%% proxy sits in front, since the listener then only ever sees plain HTTP.
+-spec public_url() -> binary() | undefined.
+public_url() ->
+    case yammr_config:get([server, public_url]) of
+        {ok, Url} when is_binary(Url) -> string:trim(Url, trailing, "/");
+        _ -> undefined
+    end.
 
 % Create a strong random token
 rand_token() ->

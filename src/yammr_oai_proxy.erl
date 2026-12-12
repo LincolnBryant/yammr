@@ -7,6 +7,9 @@
     terminate/3
 ]).
 
+%% Defaults, used when [upstream] response_timeout_ms is unset.
+%% HEADER_TIMEOUT matches gun:await/3's own default.
+-define(HEADER_TIMEOUT, 5_000).
 -define(SSE_TIMEOUT, 30_000).
 -define(BODY_TIMEOUT, 30_000).
 
@@ -44,7 +47,8 @@ proxy(Req0, #{up_host := UpHost, up_port := UpPort, up_token := UpToken} = State
         % Check validity of the key
         {ok, _User} ?= valid_token(Req0),
         {StreamRef, Req1} = relay(UpToken, ConnPid, Req0),
-        {response, IsFin, Status, Headers} ?= gun:await(ConnPid, StreamRef, MRef),
+        {response, IsFin, Status, Headers} ?=
+            gun:await(ConnPid, StreamRef, timeout(State, ?HEADER_TIMEOUT), MRef),
         case is_sse(Headers) of
             true ->
                 reply_stream(Status, ConnPid, MRef, StreamRef, Req1, State);
@@ -156,7 +160,7 @@ reply_stream(Status, ConnPid, MRef, StreamRef, Req1, State) ->
         gun_conn => ConnPid,
         gun_mref => MRef,
         gun_stream_ref => StreamRef,
-        idle_timer => erlang:send_after(?SSE_TIMEOUT, self(), sse_timeout)
+        idle_timer => erlang:send_after(timeout(State, ?SSE_TIMEOUT), self(), sse_timeout)
     }}.
 
 reply_buffered(Headers, IsFin, Status, ConnPid, MRef, StreamRef, Req1, State) ->
@@ -166,7 +170,9 @@ reply_buffered(Headers, IsFin, Status, ConnPid, MRef, StreamRef, Req1, State) ->
                 <<>>;
             nofin ->
                 % TODO: Send a 502 if await_up fails
-                {ok, B} = gun:await_body(ConnPid, StreamRef, ?BODY_TIMEOUT, MRef),
+                {ok, B} = gun:await_body(
+                    ConnPid, StreamRef, timeout(State, ?BODY_TIMEOUT), MRef
+                ),
                 B
         end,
     HeaderMap = maps:from_list(Headers),
@@ -196,8 +202,12 @@ sanitize_response_headers(HeaderMap) ->
     maps:filter(fun(K, _V) -> lists:member(K, Allowed) end, HeaderMap).
 
 arm_timer(State) ->
-    TRef1 = erlang:send_after(?SSE_TIMEOUT, self(), sse_timeout),
+    TRef1 = erlang:send_after(timeout(State, ?SSE_TIMEOUT), self(), sse_timeout),
     State#{idle_timer => TRef1}.
+
+%% The configured upstream timeout, or the given built-in default.
+timeout(#{up_timeout := Ms}, _Default) when is_integer(Ms) -> Ms;
+timeout(_State, Default) -> Default.
 
 disarm_timer(#{idle_timer := TRef} = State) ->
     erlang:cancel_timer(TRef),

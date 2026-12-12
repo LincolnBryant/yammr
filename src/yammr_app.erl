@@ -5,20 +5,25 @@
 
 start(_StartType, _StartArgs) ->
     ConfigPath = os:getenv("YAMMR_CONFIG_PATH", "/etc/yammr/config.toml"),
-    yammr_sup:start_link(ConfigPath),
+    {ok, SupPid} = yammr_sup:start_link(ConfigPath),
 
     {ok, YammrPort} = yammr_config:get([server, port]),
 
     % Configure
     % Compile the routes into a opaque dispatch rules
     Dispatch = cowboy_router:compile([{'_', proxy_config() ++ oidc_config() ++ yammr_ui:routes()}]),
-    {ok, Pid} = cowboy:start_clear(yammr_proxy, [{port, YammrPort}], #{
+    {ok, _} = cowboy:start_clear(yammr_proxy, [{port, YammrPort}], #{
         env => #{dispatch => Dispatch}
     }),
     ok = maybe_start_tls(Dispatch),
-    {ok, Pid}.
+    %% Return our own supervisor, not the listener: the application
+    %% controller shuts down the pid returned here, and the listener belongs
+    %% to ranch, which ignores that request and leaves shutdown hanging.
+    {ok, SupPid}.
 
 stop(_State) ->
+    _ = cowboy:stop_listener(yammr_proxy),
+    _ = cowboy:stop_listener(yammr_proxy_tls),
     ok.
 
 %% internal functions
@@ -29,13 +34,22 @@ oidc_config() ->
     AuthOpts = #{
         client_id => ClientId,
         client_secret => ClientSecret,
-        client_redirect_uri => ClientRedirectURI
+        client_redirect_uri => ClientRedirectURI,
+        scopes => oidc_scopes()
     },
     [
         {"/yammr/auth/login", yammr_auth_handler, AuthOpts#{action => login}},
         {"/yammr/auth/callback", yammr_auth_handler, AuthOpts#{action => callback}},
         {"/yammr/auth/logout", yammr_auth_handler, AuthOpts#{action => logout}}
     ].
+
+%% [oidc] scopes is optional. Some IdPs reject scopes they do not know
+%% (offline_access is not universal), so it can be narrowed in config.
+oidc_scopes() ->
+    case yammr_config:get([oidc, scopes]) of
+        {ok, Scopes} when is_list(Scopes) -> Scopes;
+        _ -> [<<"openid">>, <<"profile">>, <<"email">>, <<"offline_access">>]
+    end.
 
 proxy_config() ->
     {ok, UpHost} = yammr_config:get([upstream, host]),
@@ -45,9 +59,18 @@ proxy_config() ->
         {"/v1/[...]", yammr_oai_proxy, #{
             up_host => binary_to_list(UpHost),
             up_port => UpPort,
-            up_token => binary_to_list(UpToken)
+            up_token => binary_to_list(UpToken),
+            up_timeout => upstream_timeout()
         }}
     ].
+
+%% [upstream] response_timeout_ms is optional: one limit, in milliseconds,
+%% for each wait on the upstream. Unset keeps the built-in defaults.
+upstream_timeout() ->
+    case yammr_config:get([upstream, response_timeout_ms]) of
+        {ok, Ms} when is_integer(Ms), Ms > 0 -> Ms;
+        _ -> default
+    end.
 
 %% TLS listener is opt-in: only when both [server] cert and key are set.
 %% Missing (or half-set) keys mean plain HTTP only, same as before.

@@ -116,7 +116,7 @@ connect_vars(Active, Req) ->
     #{
         harness => Active,
         base_url => base_url(Req),
-        model => <<"qwen3.8-27b">>,
+        model => snippet_model(),
         tabs => [#{id => Id, label => Label} || {Id, Label} <- harnesses()]
     }.
 
@@ -187,11 +187,24 @@ models() ->
         }
     ].
 
-%% Scheme://host[:port]/v1 as the browser reached us.
+%% [server] public_url + /v1 when set; otherwise Scheme://host[:port]/v1 as
+%% the browser reached us.
 base_url(Req) ->
-    iolist_to_binary(
-        cowboy_req:uri(Req, #{path => <<"/v1">>, qs => undefined, fragment => undefined})
-    ).
+    case yammr_util:public_url() of
+        undefined ->
+            iolist_to_binary(
+                cowboy_req:uri(Req, #{path => <<"/v1">>, qs => undefined, fragment => undefined})
+            );
+        Url ->
+            <<Url/binary, "/v1">>
+    end.
+
+%% Model name shown in the Connect snippets: [upstream] model when set.
+snippet_model() ->
+    case yammr_config:get([upstream, model]) of
+        {ok, Model} when is_binary(Model) -> Model;
+        _ -> <<"qwen3.8-27b">>
+    end.
 
 rfc3339(Seconds) ->
     list_to_binary(calendar:system_time_to_rfc3339(Seconds, [{unit, second}, {offset, "Z"}])).

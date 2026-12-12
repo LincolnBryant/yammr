@@ -1,0 +1,56 @@
+# /etc/systemd/system/vllm-kimi.service  (GPU node)
+#
+# Runs vLLM in a container, serving Kimi-K3 on 127.0.0.1:8000.
+# The flags after the image name are the vLLM recipe for 8x MI355X
+# (https://recipes.vllm.ai/moonshotai/Kimi-K3?hardware=mi355x) plus three
+# additions: --host is left at the container default, the published port is
+# bound to 127.0.0.1 only, and --api-key / --served-model-name are set.
+[Unit]
+Description=vLLM serving Kimi-K3
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+EnvironmentFile=/etc/vllm-kimi.env
+# Loading about 1.5 TB of weights takes a long time; never time out.
+TimeoutStartSec=0
+ExecStartPre=-/usr/bin/docker rm -f vllm-kimi
+ExecStart=/usr/bin/docker run --rm --name vllm-kimi \
+    --device=/dev/kfd --device=/dev/dri \
+    --security-opt seccomp=unconfined --group-add video \
+    --privileged --ipc=host \
+    -p 127.0.0.1:8000:8000 \
+    -v ${HF_CACHE}:/root/.cache/huggingface \
+    -e VLLM_ROCM_USE_AITER=1 \
+    -e SAFETENSORS_FAST_GPU=1 \
+    -e VLLM_ROCM_USE_AITER_MOE_SITUV2=1 \
+    -e VLLM_USE_BREAKABLE_CUDAGRAPH=0 \
+    -e VLLM_ROCM_AITER_MLA_ASM_PADDING=asm \
+    -e VLLM_ROCM_AITER_MLA_DCP_VERIFY=asm \
+    -e AITER_FLYDSL_STAGE2_FP8=1 \
+    -e VLLM_USE_RUST_FRONTEND=1 \
+    ${VLLM_IMAGE} moonshotai/Kimi-K3 \
+    --api-key ${VLLM_API_KEY} \
+    --served-model-name kimi-k3 \
+    --trust-remote-code \
+    --tensor-parallel-size 8 \
+    --load-format auto \
+    --mm-encoder-tp-mode data \
+    --max-num-seqs 128 \
+    --max-num-batched-tokens 4096 \
+    --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY","custom_ops":["+fused_rms_norm_gated"]}' \
+    --gpu-memory-utilization 0.9 \
+    --max-model-len 1048576 \
+    --enable-prefix-caching \
+    --kv-cache-dtype fp8 \
+    --attention-config '{"mla_prefill_backend":"ROCM_AITER_FA"}' \
+    --stream-interval 10 \
+    --enable-auto-tool-choice \
+    --tool-call-parser kimi_k3 \
+    --reasoning-parser kimi_k3
+ExecStop=/usr/bin/docker stop -t 120 vllm-kimi
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

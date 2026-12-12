@@ -47,12 +47,19 @@ cookie(Req) ->
 %% `secure' follows the scheme of the connection the cookie is set over
 %% (cowboy:start_clear -> http, cowboy:start_tls -> https). A Secure cookie
 %% sent over plain http is dropped by the browser, so this must reflect the
-%% real transport rather than configuration.
+%% real transport. Behind a TLS-terminating proxy the listener sees http even
+%% though the browser is on https; [server] public_url says so explicitly.
 cookie_opts(Req, MaxAge) ->
     #{
         http_only => true,
-        secure => cowboy_req:scheme(Req) =:= <<"https">>,
+        secure => cowboy_req:scheme(Req) =:= <<"https">> orelse public_https(),
         same_site => lax,
         max_age => MaxAge,
         path => <<"/">>
     }.
+
+public_https() ->
+    case yammr_util:public_url() of
+        <<"https://", _/binary>> -> true;
+        _ -> false
+    end.

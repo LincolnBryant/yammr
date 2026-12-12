@@ -2,16 +2,27 @@
 port = 4434
 db_path = "/var/lib/yammr/user_tokens.dets"
 # TLS is optional but all-or-nothing: set cert_path, key_path, and tls_port
-# together to add a TLS listener 
+# together to add a TLS listener
 # cert_path = "/etc/yammr/fullchain.pem"
 # key_path = "/etc/yammr/privkey.pem"
 # tls_port = 4435
+# Optional. The address users type in their browser, when a TLS-terminating
+# reverse proxy (nginx, Caddy, a load balancer) sits in front of yammr. Used
+# for the URLs shown on the dashboard, and marks the session cookie Secure
+# when it starts with https://.
+# public_url = "https://yammr.example.org"
 
 [upstream]
 # Your SGLang, vLLM, Ollama, etc
 host = "127.0.0.1"
 port = 30000
 api_token = "<<token>>"
+# Optional. Model name shown in the dashboard's example snippets.
+# model = "my-model"
+# Optional. Milliseconds to wait for the upstream at each step (response
+# headers, a non-streamed body, the gap between streamed chunks). Unset
+# keeps the defaults: 5000 for headers, 30000 for the other two.
+# response_timeout_ms = 300000
 
 [oidc]
 # can be any OIDC compatible issuer: Okta, Keycloak, Google..
@@ -19,3 +30,11 @@ issuer = "https://<<INTEGRATION>>.okta.com/oauth2/default"
 client_redirect_uri = "http://<<THIS HOST'S PUBLIC IP>>:4434/yammr/auth/callback"
 client_id = "<<CLIENT ID FROM OIDC>>"
 client_secret = "<<CLIENT SECRET FROM OIDC>>"
+# Optional. Scopes requested at sign-in. Unset requests
+# ["openid", "profile", "email", "offline_access"].
+# scopes = ["openid", "profile", "email"]
+
+# Globus Auth example (see docs/setup-guide.md):
+# issuer = "https://auth.globus.org"
+# client_redirect_uri = "https://yammr.example.org/yammr/auth/callback"
+# scopes = ["openid", "profile", "email"]

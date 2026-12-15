@@ -16,36 +16,26 @@
 start_link(ConfigPath) ->
     supervisor:start_link({local, ?SERVER}, ?MODULE, [ConfigPath]).
 
-%% sup_flags() = #{strategy => strategy(),         % optional
-%%                 intensity => non_neg_integer(), % optional
-%%                 period => pos_integer()}        % optional
-%% child_spec() = #{id => child_id(),       % mandatory
-%%                  start => mfargs(),      % mandatory
-%%                  restart => restart(),   % optional
-%%                  shutdown => shutdown(), % optional
-%%                  type => worker(),       % optional
-%%                  modules => modules()}   % optional
 init([ConfigPath]) ->
     SupFlags = #{
-        strategy => one_for_all,
-        intensity => 0,
-        period => 1
+        strategy => one_for_one,
+        intensity => 3,
+        period => 5
     },
     ChildSpecs = [
         #{
-            id => yammr_auth_store,
-            start => {yammr_auth_store, start_link, []}
-        },
-        #{
             id => yammr_config,
             start => {yammr_config, start_link, [ConfigPath]}
+        },
+        #{
+            id => yammr_auth_store,
+            start => {yammr_auth_store, start_link, []}
         },
         #{
             id => yammr_oauth_sup,
             start => {yammr_oauth_sup, start_link, []},
             type => supervisor
         },
-        %% API tokens generated from the dashboard (DETS-backed, ETS-cached)
         #{
             id => yammr_tokens,
             start => {yammr_tokens, start_link, []}

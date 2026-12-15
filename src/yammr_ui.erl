@@ -76,7 +76,8 @@ handle(system, <<"GET">>, User, Req) ->
 
 %% Token panel: POST generates (response shows the secret once), DELETE revokes.
 handle(token, <<"POST">>, #{email := Email} = User, Req) ->
-    {ok, Secret, _Info} = yammr_tokens:generate(Email),
+    % TODO: How do we ensure the email isn't being impersonated?
+    {ok, Secret, _Info} = yammr_tokens2:generate(Email),
     render(token_panel_dtl, (token_vars(User))#{secret => Secret}, Req);
 handle(token, <<"DELETE">>, #{email := Email} = User, Req) ->
     ok = yammr_tokens:revoke(Email),

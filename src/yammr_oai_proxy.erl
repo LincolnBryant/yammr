@@ -40,11 +40,11 @@ proxy(Req0, #{up_host := UpHost, up_port := UpPort, up_token := UpToken} = State
         retry => 0
     }),
     % Replace any existing bearer token from the client with ours
-    % TODO: Authenticate presented token
     maybe
         {ok, _Proto} ?= gun:await_up(ConnPid),
         MRef = monitor(process, ConnPid),
         % Check validity of the key
+        % TODO: do we need to do any further validation?
         {ok, _User} ?= valid_token(Req0),
         {StreamRef, Req1} = relay(UpToken, ConnPid, Req0),
         {response, IsFin, Status, Headers} ?=
@@ -217,7 +217,7 @@ valid_token(Req0) ->
     case cowboy_req:parse_header(<<"authorization">>, Req0, {error, invalid_token}) of
         % Guard to make eqWalizer happy..
         {bearer, Token} when is_binary(Token) ->
-            yammr_tokens:verify(Token);
+            yammr_access_key:verify(Token);
         _ ->
             {error, invalid_token}
     end.

@@ -102,15 +102,28 @@ handle(_Page, _Method, _User, Req) ->
 page(Active, User) ->
     #{active => atom_to_binary(Active), user => User, version => version()}.
 
+%% One row per key the user holds. The store keeps a single key today, but the
+%% list shape lets the card grow to several rows when multi-key storage lands.
 token_vars(#{email := Email}) ->
     case yammr_access_key:lookup(Email) of
-        {ok, #{<<"prefix">> := Prefix, <<"created_at">> := Created}} ->
+        {ok, #{
+            <<"prefix">> := Prefix,
+            <<"hash">> := Hash,
+            <<"created_at">> := Created,
+            <<"expires_in">> := TTL
+        }} ->
             #{
-                <<"token">> =>
+                <<"keys">> => [
                     #{
                         <<"prefix">> => Prefix,
-                        <<"created">> => rfc3339(Created)
+                        %% TODO allow the user to create a memorable ID
+                        <<"id">> => 1,
+                        <<"created">> => rfc3339(Created),
+                        <<"expires">> => rfc3339(Created + TTL),
+                        %% TODO yammr_access_key:verify/1 doesn't record usage yet
+                        <<"last_used">> => <<"never">>
                     }
+                ]
             };
         none ->
             #{}

@@ -16,7 +16,7 @@
 generate(User) ->
     Secret = <<?PREFIX/binary, (yammr_util:rand_token())/binary>>,
     Hash = crypto:hash(sha256, Secret),
-    % Eventually want tthis to be millisecond -- but match the existing API now
+    % Eventually want this to be millisecond -- but match the existing API now
     Created = erlang:system_time(second),
     TTL = ?TOKEN_TTL,
     % Revoke any existing code

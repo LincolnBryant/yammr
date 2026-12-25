@@ -107,13 +107,19 @@ start_khepri() ->
             {error, missing_config}
     end.
 
+listener_opts(Dispatch) -> 
+    #{ 
+        env => #{dispatch => Dispatch},
+        idle_timeout => ?DEFAULT_COWBOY_IDLE_TIMEOUT,
+        reset_idle_timeout_on_send => true
+     }.
+
 start_clear(Dispatch) ->
     maybe
         {ok, ServerCfg} ?= yammr_config:get([server]),
         {ok, HttpPort} ?= maps:find(<<"http_port">>, ServerCfg),
-        cowboy:start_clear(yammr_proxy, [{port, HttpPort}], #{
-            env => #{dispatch => Dispatch}
-        })
+        ListenerOpts = listener_opts(Dispatch),
+        cowboy:start_clear(yammr_proxy, [{port, HttpPort}], ListenerOpts)
     else
         {error, not_found} ->
             logger:warning("http server disabled, missing [server] section in config"),
@@ -136,9 +142,8 @@ start_tls(Dispatch) ->
             {versions, ['tlsv1.2', 'tlsv1.3']}
         ],
         %% If the user asks for TLS, and we fail to start it then crash
-        cowboy:start_tls(yammr_proxy_tls, TlsOpts, #{
-            env => #{dispatch => Dispatch}
-        })
+        ListenerOpts = listener_opts(Dispatch),
+        cowboy:start_tls(yammr_proxy_tls, TlsOpts, ListenerOpts)
     else
         {error, not_found} ->
             logger:warning("https server disabled, missing [server] section in config"),

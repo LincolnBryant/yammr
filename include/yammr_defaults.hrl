@@ -1,1 +1,2 @@
 -define(DEFAULT_OIDC_SCOPES, [<<"openid">>, <<"profile">>, <<"email">>, <<"offline_access">>]).
+-define(DEFAULT_COWBOY_IDLE_TIMEOUT, 600_000).

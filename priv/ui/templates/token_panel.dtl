@@ -23,7 +23,8 @@
     <div class="secret">
       <code>{{ token.prefix }}<span class="mask">••••••••••••••••••••</span></code>
     </div>
-    <p class="small muted">Created {{ token.created }}. Send it as <code>Authorization: Bearer …</code> on <code>/v1</code> requests.</p>
+    <p class="small muted">Created {{ token.created }}</p>
+    <p class="small muted">Send it as <code>Authorization: Bearer …</code> on <code>/v1</code> requests.</p>
   {% else %}
     <p class="muted">You don't have an API token yet. Generate one to start sending requests through the relay.</p>
   {% endif %}

@@ -5,7 +5,7 @@
   <li>List models, then send a chat completion. Add "stream": true for SSE.</li>
 </ol>
 <div class="codeblock">
-<pre><code>export YAMMR_API_KEY="<mark>yk_...</mark>"
+<pre><code>export YAMMR_API_KEY="<mark>yak_...</mark>"
 
 curl {{ base_url }}/models \
   -H "Authorization: Bearer $YAMMR_API_KEY"

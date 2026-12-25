@@ -98,14 +98,14 @@ proxy_config() ->
 start_khepri() ->
     maybe
         {ok, ServerCfg} ?= yammr_config:get([server]),
-        {ok, Db2Path} ?= maps:find(<<"db2_path">>, ServerCfg),
-        khepri:start(binary_to_list(Db2Path))
+        {ok, DbPath} ?= maps:find(<<"db_path">>, ServerCfg),
+        khepri:start(binary_to_list(DbPath))
     else
         {error, not_found} ->
             logger:warning("Khepri disabled, missing [server] section in config"),
             {error, missing_config};
         error ->
-            logger:warning("Khepri disabled, missing [db2_path]"),
+            logger:warning("Khepri disabled, missing [db_path]"),
             {error, missing_config}
     end.
 

@@ -108,7 +108,6 @@ token_vars(#{email := Email}) ->
     case yammr_access_key:lookup(Email) of
         {ok, #{
             <<"prefix">> := Prefix,
-            <<"hash">> := Hash,
             <<"created_at">> := Created,
             <<"expires_in">> := TTL
         }} ->

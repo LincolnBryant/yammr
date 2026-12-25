@@ -29,17 +29,15 @@
             <th>Key</th>
             <th>Created</th>
             <th>Expires</th>
-            <th>Last used</th>
             <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           {% for k in keys %}
           <tr>
-            <td class="fingerprint" title="Fingerprint of this key — it identifies the key without revealing it">{{ k.prefix }}{{ k.id }}</td>
+            <td class="fingerprint">{{ k.id }}</td>
             <td class="num nowrap">{{ k.created }}</td>
             <td class="num nowrap">{{ k.expires }}</td>
-            <td class="muted">{{ k.last_used }}</td>
             <td>
               <button class="btn sm danger" hx-delete="/dashboard/token" hx-disable="this"
                       hx-confirm="Revoke this key? Anything still using it will stop working.">
@@ -51,7 +49,6 @@
         </tbody>
       </table>
     </div>
-    <p class="small muted">Send it as <code>Authorization: Bearer …</code> on <code>/v1</code> requests.</p>
 
     <div class="actions">
       {# The store replaces the user's single key, so generating a new one

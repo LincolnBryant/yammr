@@ -17,11 +17,9 @@ routes() ->
     [
         {"/", ?MODULE, login},
         {"/dashboard", ?MODULE, dashboard},
-        {"/system", ?MODULE, system},
         %% fragments
         {"/dashboard/token", ?MODULE, token},
         {"/dashboard/connect/:harness", ?MODULE, connect},
-        {"/system/models/:model/warm", ?MODULE, warm},
         %% htmx, stylesheet, fonts
         {"/ui/[...]", cowboy_static,
             {priv_dir, yammr, "ui/static", [{mimetypes, cow_mimetypes, all}]}}

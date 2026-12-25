@@ -11,8 +11,10 @@ start(_StartType, _StartArgs) ->
     ConfigPath = os:getenv("YAMMR_CONFIG_PATH", ?DEFAULT_CONFIG_PATH),
     % Early abort if the config file isn't found
     case filelib:is_file(ConfigPath) of
-        false -> 
-            logger:error("Configuration file MISSING! Either define YAMMR_CONFIG_PATH in the path or use the default path"),
+        false ->
+            logger:error(
+                "Configuration file MISSING! Either define YAMMR_CONFIG_PATH in the path or use the default path"
+            ),
             {error, missing_config};
         true ->
             {ok, SupPid} = yammr_sup:start_link(ConfigPath),
@@ -107,12 +109,12 @@ start_khepri() ->
             {error, missing_config}
     end.
 
-listener_opts(Dispatch) -> 
-    #{ 
+listener_opts(Dispatch) ->
+    #{
         env => #{dispatch => Dispatch},
         idle_timeout => ?DEFAULT_COWBOY_IDLE_TIMEOUT,
         reset_idle_timeout_on_send => true
-     }.
+    }.
 
 start_clear(Dispatch) ->
     maybe

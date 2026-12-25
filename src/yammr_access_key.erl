@@ -27,8 +27,8 @@ generate(User) ->
             khepri_tx:put(?BY_HASH ++ [Hash], #{<<"user">> => User}),
             khepri_tx:put(?BY_USER ++ [User], #{
                 <<"prefix">> => ?PREFIX,
-                <<"hash">> => Hash, 
-                <<"created_at">> => Created, 
+                <<"hash">> => Hash,
+                <<"created_at">> => Created,
                 <<"expires_in">> => TTL
             })
         end,
@@ -37,12 +37,12 @@ generate(User) ->
     {ok, #{<<"secret">> => Secret, <<"created_at">> => Created, <<"expires_in">> => TTL}}.
 
 lookup(User) ->
-   case khepri:get_or(?BY_USER ++ [User], none) of
-       {ok, none} -> 
-           none;
-       {ok, Result} ->
-           {ok, Result}
-   end.
+    case khepri:get_or(?BY_USER ++ [User], none) of
+        {ok, none} ->
+            none;
+        {ok, Result} ->
+            {ok, Result}
+    end.
 
 verify(Secret) ->
     case khepri:get(?BY_HASH ++ [crypto:hash(sha256, Secret)]) of
@@ -52,11 +52,11 @@ verify(Secret) ->
 
 revoke(User) ->
     khepri:transaction(
-       fun() ->
+        fun() ->
             case khepri_tx:get(?BY_USER ++ [User]) of
-                {error, {khepri,node_not_found, _Details}} -> 
+                {error, {khepri, node_not_found, _Details}} ->
                     ok;
-                {ok, #{<<"hash">> := Hash }} -> 
+                {ok, #{<<"hash">> := Hash}} ->
                     khepri_tx:delete(?BY_HASH ++ [Hash]),
                     khepri_tx:delete(?BY_USER ++ [User])
             end
@@ -64,4 +64,3 @@ revoke(User) ->
         rw
     ),
     ok.
-

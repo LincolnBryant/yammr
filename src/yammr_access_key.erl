@@ -1,0 +1,67 @@
+-module(yammr_access_key).
+% Same API as yammr_tokens
+-export([generate/1, lookup/1, verify/1, revoke/1]).
+
+-include_lib("khepri/include/khepri.hrl").
+
+%-type user() :: binary().
+%-type token_info() :: #{ prefix := binary(), created := integer() }.
+
+-define(PREFIX, <<"yak_">>).
+-define(BY_USER, [<<"yammr">>, <<"token">>, <<"by_user">>]).
+-define(BY_HASH, [<<"yammr">>, <<"token">>, <<"by_hash">>]).
+% Roughly a year, excluding leap years
+-define(TOKEN_TTL, 31536000).
+
+generate(User) ->
+    Secret = <<?PREFIX/binary, (yammr_util:rand_token())/binary>>,
+    Hash = crypto:hash(sha256, Secret),
+    % Eventually want tthis to be millisecond -- but match the existing API now
+    Created = erlang:system_time(second),
+    TTL = ?TOKEN_TTL,
+    % Revoke any existing code
+    revoke(User),
+    % Create new
+    khepri:transaction(
+        fun() ->
+            khepri_tx:put(?BY_HASH ++ [Hash], #{<<"user">> => User}),
+            khepri_tx:put(?BY_USER ++ [User], #{
+                <<"prefix">> => ?PREFIX,
+                <<"hash">> => Hash, 
+                <<"created_at">> => Created, 
+                <<"expires_in">> => TTL
+            })
+        end,
+        rw
+    ),
+    {ok, #{<<"secret">> => Secret, <<"created_at">> => Created, <<"expires_in">> => TTL}}.
+
+lookup(User) ->
+   case khepri:get_or(?BY_USER ++ [User], none) of
+       {ok, none} -> 
+           none;
+       {ok, Result} ->
+           {ok, Result}
+   end.
+
+verify(Secret) ->
+    case khepri:get(?BY_HASH ++ [crypto:hash(sha256, Secret)]) of
+        {ok, #{<<"user">> := User}} -> {ok, User};
+        _ -> {error, no_match}
+    end.
+
+revoke(User) ->
+    khepri:transaction(
+       fun() ->
+            case khepri_tx:get(?BY_USER ++ [User]) of
+                {error, {khepri,node_not_found, _Details}} -> 
+                    ok;
+                {ok, #{<<"hash">> := Hash }} -> 
+                    khepri_tx:delete(?BY_HASH ++ [Hash]),
+                    khepri_tx:delete(?BY_USER ++ [User])
+            end
+        end,
+        rw
+    ),
+    ok.
+

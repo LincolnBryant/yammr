@@ -77,10 +77,11 @@ handle(system, <<"GET">>, User, Req) ->
 %% Token panel: POST generates (response shows the secret once), DELETE revokes.
 handle(token, <<"POST">>, #{email := Email} = User, Req) ->
     % TODO: How do we ensure the email isn't being impersonated?
-    {ok, Secret, _Info} = yammr_tokens2:generate(Email),
+    {ok, Result} = yammr_access_key:generate(Email),
+    #{<<"secret">> := Secret} = Result,
     render(token_panel_dtl, (token_vars(User))#{secret => Secret}, Req);
 handle(token, <<"DELETE">>, #{email := Email} = User, Req) ->
-    ok = yammr_tokens:revoke(Email),
+    ok = yammr_access_key:revoke(Email),
     render(token_panel_dtl, token_vars(User), Req);
 %% Warm-up request: mock. Re-renders the row as "warming"; nothing is scheduled.
 handle(warm, <<"POST">>, _User, Req) ->
@@ -104,9 +105,15 @@ page(Active, User) ->
     #{active => atom_to_binary(Active), user => User, version => version()}.
 
 token_vars(#{email := Email}) ->
-    case yammr_tokens:lookup(Email) of
-        {ok, #{prefix := Prefix, created := Created}} ->
-            #{token => #{prefix => Prefix, created => rfc3339(Created)}};
+    case yammr_access_key:lookup(Email) of
+        {ok, #{<<"prefix">> := Prefix, <<"created_at">> := Created}} ->
+            #{
+                <<"token">> =>
+                    #{
+                        <<"prefix">> => Prefix,
+                        <<"created">> => rfc3339(Created)
+                    }
+            };
         none ->
             #{}
     end.

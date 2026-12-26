@@ -13,15 +13,15 @@
 
 -export([routes/0, init/2]).
 
+-include("yammr_access_key.hrl").
+
 routes() ->
     [
         {"/", ?MODULE, login},
         {"/dashboard", ?MODULE, dashboard},
-        {"/system", ?MODULE, system},
         %% fragments
         {"/dashboard/token", ?MODULE, token},
         {"/dashboard/connect/:harness", ?MODULE, connect},
-        {"/system/models/:model/warm", ?MODULE, warm},
         %% htmx, stylesheet, fonts
         {"/ui/[...]", cowboy_static,
             {priv_dir, yammr, "ui/static", [{mimetypes, cow_mimetypes, all}]}}
@@ -63,33 +63,25 @@ signed_out(Req) ->
     end.
 
 handle(dashboard, <<"GET">>, User, Req) ->
-    Vars = lists:foldl(fun maps:merge/2, page(dashboard, User), [
-        token_vars(User),
-        connect_vars(<<"curl">>, Req),
-        #{usage => usage(User)}
-    ]),
+    Vars = lists:foldl(
+        fun maps:merge/2,
+        page(dashboard, User),
+        [token_vars(User), connect_vars(<<"curl">>, Req), #{}]
+    ),
     render(dashboard_dtl, Vars, Req);
-handle(system, <<"GET">>, User, Req) ->
-    Vars = (page(system, User))#{usage => usage(User), models => models()},
-    render(system_dtl, Vars, Req);
 %% --- fragments -------------------------------------------------------------
 
 %% Token panel: POST generates (response shows the secret once), DELETE revokes.
 handle(token, <<"POST">>, #{email := Email} = User, Req) ->
     % TODO: How do we ensure the email isn't being impersonated?
-    {ok, Result} = yammr_access_key:generate(Email),
+    Tag = binary:encode_hex(crypto:strong_rand_bytes(5)),
+    {ok, Result} = yammr_access_key:generate(Email, Tag),
     #{<<"secret">> := Secret} = Result,
     render(token_panel_dtl, (token_vars(User))#{secret => Secret}, Req);
 handle(token, <<"DELETE">>, #{email := Email} = User, Req) ->
-    ok = yammr_access_key:revoke(Email),
+    {_, Tag} = lists:keyfind(<<"tag">>, 1, cowboy_req:parse_qs(Req)),
+    ok = yammr_access_key:revoke(Email, Tag),
     render(token_panel_dtl, token_vars(User), Req);
-%% Warm-up request: mock. Re-renders the row as "warming"; nothing is scheduled.
-handle(warm, <<"POST">>, _User, Req) ->
-    Id = cowboy_req:binding(model, Req),
-    case lists:search(fun(#{id := I}) -> I =:= Id end, models()) of
-        {value, Model} -> render(model_row_dtl, #{m => Model#{status => <<"warming">>}}, Req);
-        false -> cowboy_req:reply(404, Req)
-    end;
 %% Connect card: one tab's worth of instructions.
 handle(connect, <<"GET">>, _User, Req) ->
     Harness = cowboy_req:binding(harness, Req),
@@ -105,18 +97,29 @@ page(Active, User) ->
     #{active => atom_to_binary(Active), user => User, version => version()}.
 
 token_vars(#{email := Email}) ->
-    case yammr_access_key:lookup(Email) of
-        {ok, #{<<"prefix">> := Prefix, <<"created_at">> := Created}} ->
-            #{
-                <<"token">> =>
-                    #{
-                        <<"prefix">> => Prefix,
-                        <<"created">> => rfc3339(Created)
-                    }
-            };
-        none ->
-            #{}
-    end.
+    F =
+        fun(Path, Values, Acc) ->
+            % Key of the shape
+            % [<<"yammr">>,<<"token">>,<<"by_user">>,Email,Tag]
+            {_Prefix, [Email, Tag]} = lists:split(length(?BY_USER), Path),
+            % Val contains some but not necessarily all of the values
+            Created = maps:get(<<"created">>, Values, 0),
+            Expires = maps:get(<<"expires">>, Values, 0),
+            LastUsed = maps:get(<<"last_used">>, Values, 0),
+            ValMap = #{
+                <<"tag">> => Tag,
+                <<"created">> => rfc3339(Created),
+                <<"expires">> => rfc3339(Expires),
+                <<"last_used">> => rfc3339(LastUsed)
+            },
+            [ValMap | Acc]
+        end,
+    % Initial shape from yammr_access_key:lookup/1 is a map where each key is
+    % the "path" (?BY_USER ++ UserName ++ Tag)
+    Keys = yammr_access_key:lookup(Email),
+    % Fold over them
+    SpiffyKeyList = maps:fold(F, [], Keys),
+    #{<<"keys">> => SpiffyKeyList}.
 
 %% Connect card showing one harness's tab. The steps and snippet come from
 %% harness/<id>.dtl via connect.dtl; we only supply what they interpolate.
@@ -138,61 +141,6 @@ harnesses() ->
         {<<"opencode">>, <<"OpenCode">>},
         {<<"codex">>, <<"Codex CLI">>},
         {<<"cursor">>, <<"Cursor">>}
-    ].
-
-%% --- mock data -------------------------------------------------------------
-%% Replace these with calls into the relay once metering / model state exist.
-
-%% Single-stat usage figures for the signed-in user.
-usage(_User) ->
-    Models = models(),
-    Ready = length([M || #{status := <<"ready">>} = M <- Models]),
-    #{
-        tokens => <<"1,284,301">>,
-        requests => <<"212">>,
-        period => <<"this month">>,
-        ready => integer_to_binary(Ready),
-        total => integer_to_binary(length(Models))
-    }.
-
-%% Models the relay knows about. status is one of ready | cold | warming.
-models() ->
-    [
-        #{
-            id => <<"llama-3.3-70b-instruct">>,
-            name => <<"Llama 3.3 70B Instruct">>,
-            kind => <<"chat">>,
-            context => <<"128k">>,
-            status => <<"ready">>
-        },
-        #{
-            id => <<"qwen2.5-coder-32b">>,
-            name => <<"Qwen2.5 Coder 32B">>,
-            kind => <<"chat">>,
-            context => <<"32k">>,
-            status => <<"ready">>
-        },
-        #{
-            id => <<"deepseek-r1-distill-32b">>,
-            name => <<"DeepSeek R1 Distill 32B">>,
-            kind => <<"chat">>,
-            context => <<"64k">>,
-            status => <<"cold">>
-        },
-        #{
-            id => <<"mistral-small-24b">>,
-            name => <<"Mistral Small 24B">>,
-            kind => <<"chat">>,
-            context => <<"32k">>,
-            status => <<"cold">>
-        },
-        #{
-            id => <<"nomic-embed-text-v1.5">>,
-            name => <<"nomic-embed-text v1.5">>,
-            kind => <<"embeddings">>,
-            context => <<"8k">>,
-            status => <<"ready">>
-        }
     ].
 
 %% [server] public_url + /v1 when set; otherwise Scheme://host[:port]/v1 as

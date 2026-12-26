@@ -1,12 +1,13 @@
-{# Fragment: the API token card. Rendered by yammr_ui for POST/DELETE /dashboard/token
+{# Fragment: the API key card. Rendered by yammr_ui for POST/DELETE /dashboard/token
    and included in dashboard.dtl. Every button inside inherits the target/swap
-   declared on the root, so a response replaces the whole card. #}
+   declared on the root, so a response replaces the whole card.
+
+   The store holds one key per user today; `keys` is a list, so the table grows
+   to several rows when multi-key storage lands. The key column shows a short
+   fingerprint (prefix + leading bytes of the stored hash), never the secret. #}
 <section id="token" class="card" hx-target:inherited="#token" hx-swap:inherited="outerHTML">
   <div class="card-header">
-    <h2><svg class="icon"><use href="#i-key"/></svg>API token</h2>
-    {# Quiet by default. Only speak up when the token needs the user's attention. #}
-    {# yammr_tokens doesn't set `stale` yet; when it does (expiry, upstream rotation), this appears. #}
-    {% if token.stale %}<span class="badge warn">needs refresh</span>{% endif %}
+    <h2><svg class="icon"><use href="#i-key"/></svg>API keys</h2>
   </div>
 
   {% if secret %}
@@ -18,32 +19,57 @@
         <svg class="icon"><use href="#i-copy"/></svg><span class="copy-label">Copy</span>
       </button>
     </div>
-    <p class="small muted">Created {{ token.created }}</p>
-  {% elif token %}
-    <div class="secret">
-      <code>{{ token.prefix }}<span class="mask">••••••••••••••••••••</span></code>
-    </div>
-    <p class="small muted">Created {{ token.created }}. Send it as <code>Authorization: Bearer …</code> on <code>/v1</code> requests.</p>
-  {% else %}
-    <p class="muted">You don't have an API token yet. Generate one to start sending requests through the relay.</p>
   {% endif %}
 
-  <div class="actions">
-    {% if secret or token %}
-      <button class="btn" hx-post="/dashboard/token" hx-disable="this"
-              hx-confirm="Replace the current token? Anything still using it will stop working.">
-        <svg class="icon"><use href="#i-refresh"/></svg>Regenerate
+  {% if keys %}
+    <div class="table-wrap">
+      <table class="keytable">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Created</th>
+            <th>Expires</th>
+            <th><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for k in keys %}
+          <tr>
+            <td class="fingerprint">{{ k.tag }}</td>
+            <td class="num nowrap">{{ k.created }}</td>
+            <td class="num nowrap">{{ k.expires }}</td>
+            <td>
+              <button class="btn sm danger" 
+                      hx-delete="/dashboard/token" 
+                      hx-disable="this"
+                      hx-vals='{"tag": "{{ k.tag|escapejs }}"}'
+                      hx-target="#token"
+                      hx-swap="outerHTML"
+                      hx-confirm="Revoke this key? Anything still using it will stop working.">
+                <svg class="icon"><use href="#i-trash"/></svg>Revoke
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="actions">
+      {# The store replaces the user's single key, so generating a new one
+         immediately invalidates the current one. #}
+      <button class="btn" hx-post="/dashboard/token" hx-disable="this">
+        <svg class="icon"><use href="#i-refresh"/></svg>Generate New
         <svg class="icon htmx-indicator spin"><use href="#i-loader"/></svg>
       </button>
-      <button class="btn danger" hx-delete="/dashboard/token" hx-disable="this"
-              hx-confirm="Revoke this token?">
-        <svg class="icon"><use href="#i-trash"/></svg>Revoke
-      </button>
-    {% else %}
+    </div>
+  {% else %}
+    <p class="muted">You don't have an API key yet. Generate one to start sending requests through the relay.</p>
+    <div class="actions">
       <button class="btn primary" hx-post="/dashboard/token" hx-disable="this">
-        <svg class="icon"><use href="#i-key"/></svg>Generate API token
+        <svg class="icon"><use href="#i-key"/></svg>Generate API key
         <svg class="icon htmx-indicator spin"><use href="#i-loader"/></svg>
       </button>
-    {% endif %}
-  </div>
+    </div>
+  {% endif %}
 </section>

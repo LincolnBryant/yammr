@@ -35,11 +35,16 @@
         <tbody>
           {% for k in keys %}
           <tr>
-            <td class="fingerprint">{{ k.id }}</td>
+            <td class="fingerprint">{{ k.tag }}</td>
             <td class="num nowrap">{{ k.created }}</td>
             <td class="num nowrap">{{ k.expires }}</td>
             <td>
-              <button class="btn sm danger" hx-delete="/dashboard/token" hx-disable="this"
+              <button class="btn sm danger" 
+                      hx-delete="/dashboard/token" 
+                      hx-disable="this"
+                      hx-vals='{"tag": "{{ k.tag|escapejs }}"}'
+                      hx-target="#token"
+                      hx-swap="outerHTML"
                       hx-confirm="Revoke this key? Anything still using it will stop working.">
                 <svg class="icon"><use href="#i-trash"/></svg>Revoke
               </button>
@@ -53,8 +58,7 @@
     <div class="actions">
       {# The store replaces the user's single key, so generating a new one
          immediately invalidates the current one. #}
-      <button class="btn" hx-post="/dashboard/token" hx-disable="this"
-              hx-confirm="Generate a new key? Your current key will stop working immediately.">
+      <button class="btn" hx-post="/dashboard/token" hx-disable="this">
         <svg class="icon"><use href="#i-refresh"/></svg>Generate New
         <svg class="icon htmx-indicator spin"><use href="#i-loader"/></svg>
       </button>

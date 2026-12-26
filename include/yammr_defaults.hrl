@@ -1,2 +1,3 @@
 -define(DEFAULT_OIDC_SCOPES, [<<"openid">>, <<"profile">>, <<"email">>, <<"offline_access">>]).
 -define(DEFAULT_COWBOY_IDLE_TIMEOUT, 600_000).
+-define(DEFAULT_ACCESS_KEY_TTL, 31_536_000). % Roughly a year

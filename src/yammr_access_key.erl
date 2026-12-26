@@ -1,48 +1,39 @@
 -module(yammr_access_key).
 % Same API as yammr_tokens
--export([generate/1, lookup/1, verify/1, revoke/1]).
+-export([generate/2, lookup/1, verify/1, revoke/2]).
 
 -include_lib("khepri/include/khepri.hrl").
+-include("yammr_defaults.hrl").
+-include("yammr_access_key.hrl").
 
 %-type user() :: binary().
 %-type token_info() :: #{ prefix := binary(), created := integer() }.
 
--define(PREFIX, <<"yak_">>).
--define(BY_USER, [<<"yammr">>, <<"token">>, <<"by_user">>]).
--define(BY_HASH, [<<"yammr">>, <<"token">>, <<"by_hash">>]).
-% Roughly a year, excluding leap years
--define(TOKEN_TTL, 31536000).
-
-generate(User) ->
+generate(User, Tag) ->
+    % Revoke any existing key
+    % revoke(User),
+    % Eventually want this to be millisecond -- but match the existing API now
     Secret = <<?PREFIX/binary, (yammr_util:rand_token())/binary>>,
     Hash = crypto:hash(sha256, Secret),
-    % Eventually want this to be millisecond -- but match the existing API now
     Created = erlang:system_time(second),
-    TTL = ?TOKEN_TTL,
-    % Revoke any existing code
-    revoke(User),
+    Expires = Created + ?DEFAULT_ACCESS_KEY_TTL,
     % Create new
     khepri:transaction(
         fun() ->
-            khepri_tx:put(?BY_HASH ++ [Hash], #{<<"user">> => User}),
-            khepri_tx:put(?BY_USER ++ [User], #{
-                <<"prefix">> => ?PREFIX,
+            khepri_tx:put(?BY_HASH ++ [Hash], #{<<"user">> => User, <<"tag">> => Tag}),
+            khepri_tx:put(?BY_USER ++ [User] ++ [Tag], #{
                 <<"hash">> => Hash,
-                <<"created_at">> => Created,
-                <<"expires_in">> => TTL
+                <<"created">> => Created,
+                <<"expires">> => Expires
             })
         end,
         rw
     ),
-    {ok, #{<<"secret">> => Secret, <<"created_at">> => Created, <<"expires_in">> => TTL}}.
+    {ok, #{<<"secret">> => Secret, <<"created">> => Created, <<"expires">> => Expires}}.
 
 lookup(User) ->
-    case khepri:get_or(?BY_USER ++ [User], none) of
-        {ok, none} ->
-            none;
-        {ok, Result} ->
-            {ok, Result}
-    end.
+    {ok, Result} = khepri:get_many(?BY_USER ++ [User,?KHEPRI_WILDCARD_STAR]),
+    Result.
 
 verify(Secret) ->
     case khepri:get(?BY_HASH ++ [crypto:hash(sha256, Secret)]) of
@@ -50,15 +41,15 @@ verify(Secret) ->
         _ -> {error, no_match}
     end.
 
-revoke(User) ->
+revoke(User, Tag) ->
     khepri:transaction(
         fun() ->
-            case khepri_tx:get(?BY_USER ++ [User]) of
-                {error, {khepri, node_not_found, _Details}} ->
+            case khepri_tx:get_or(?BY_USER ++ [User, Tag],none) of
+                {ok, none} ->
                     ok;
                 {ok, #{<<"hash">> := Hash}} ->
                     khepri_tx:delete(?BY_HASH ++ [Hash]),
-                    khepri_tx:delete(?BY_USER ++ [User])
+                    khepri_tx:delete(?BY_USER ++ [User, Tag])
             end
         end,
         rw

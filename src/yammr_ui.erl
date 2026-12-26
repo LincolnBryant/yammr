@@ -64,10 +64,10 @@ signed_out(Req) ->
 
 handle(dashboard, <<"GET">>, User, Req) ->
     Vars = lists:foldl(
-             fun maps:merge/2, 
-             page(dashboard, User), 
-             [token_vars(User), connect_vars(<<"curl">>, Req), #{}]
-        ),
+        fun maps:merge/2,
+        page(dashboard, User),
+        [token_vars(User), connect_vars(<<"curl">>, Req), #{}]
+    ),
     render(dashboard_dtl, Vars, Req);
 %% --- fragments -------------------------------------------------------------
 
@@ -96,8 +96,8 @@ handle(_Page, _Method, _User, Req) ->
 page(Active, User) ->
     #{active => atom_to_binary(Active), user => User, version => version()}.
 
-token_vars(#{ email := Email }) -> 
-    F = 
+token_vars(#{email := Email}) ->
+    F =
         fun(Path, Values, Acc) ->
             % Key of the shape
             % [<<"yammr">>,<<"token">>,<<"by_user">>,Email,Tag]
@@ -112,15 +112,14 @@ token_vars(#{ email := Email }) ->
                 <<"expires">> => rfc3339(Expires),
                 <<"last_used">> => rfc3339(LastUsed)
             },
-            [ ValMap | Acc ]
+            [ValMap | Acc]
         end,
     % Initial shape from yammr_access_key:lookup/1 is a map where each key is
-    % the "path" (?BY_USER ++ UserName ++ Tag) 
+    % the "path" (?BY_USER ++ UserName ++ Tag)
     Keys = yammr_access_key:lookup(Email),
     % Fold over them
     SpiffyKeyList = maps:fold(F, [], Keys),
-    #{ <<"keys">> => SpiffyKeyList }.
-
+    #{<<"keys">> => SpiffyKeyList}.
 
 %% Connect card showing one harness's tab. The steps and snippet come from
 %% harness/<id>.dtl via connect.dtl; we only supply what they interpolate.

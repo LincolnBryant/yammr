@@ -32,7 +32,7 @@ generate(User, Tag) ->
     {ok, #{<<"secret">> => Secret, <<"created">> => Created, <<"expires">> => Expires}}.
 
 lookup(User) ->
-    {ok, Result} = khepri:get_many(?BY_USER ++ [User,?KHEPRI_WILDCARD_STAR]),
+    {ok, Result} = khepri:get_many(?BY_USER ++ [User, ?KHEPRI_WILDCARD_STAR]),
     Result.
 
 verify(Secret) ->
@@ -44,7 +44,7 @@ verify(Secret) ->
 revoke(User, Tag) ->
     khepri:transaction(
         fun() ->
-            case khepri_tx:get_or(?BY_USER ++ [User, Tag],none) of
+            case khepri_tx:get_or(?BY_USER ++ [User, Tag], none) of
                 {ok, none} ->
                     ok;
                 {ok, #{<<"hash">> := Hash}} ->

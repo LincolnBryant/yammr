@@ -1,12 +1,12 @@
 %% Browser sessions for the web UI. A session is a random id in an HttpOnly
 %% cookie pointing at a small user map held in yammr_auth_store. Nothing here
-%% touches the API bearer tokens used on /v1 (see yammr_tokens).
+%% touches the API bearer tokens used on /v1 (see yammr_access_key).
 -module(yammr_session).
 
 -export([start/2, current/1, clear/1]).
 -export_type([user/0]).
 
--type user() :: #{email := binary(), name := binary()}.
+-type user() :: #{email := binary(), name := binary(), subject_uuid := binary()}.
 
 -define(COOKIE, <<"yammr_session">>).
 % TODO: Determine a good TTL for the cookie
@@ -19,7 +19,8 @@
 start(Claims, Req) ->
     Email = maps:get(<<"email">>, Claims, <<"unknown">>),
     Name = maps:get(<<"name">>, Claims, Email),
-    {ok, Id} = yammr_auth_store:put(#{email => Email, name => Name}, ?TTL_MS),
+    SubjectUUID = maps:get(<<"sub">>, Claims),
+    {ok, Id} = yammr_auth_store:put(#{email => Email, name => Name, subject_uuid => SubjectUUID}, ?TTL_MS),
     cowboy_req:set_resp_cookie(?COOKIE, Id, Req, cookie_opts(Req, ?TTL_MS div 1000)).
 
 %% The signed-in user for this request, if any.

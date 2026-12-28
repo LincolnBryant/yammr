@@ -290,7 +290,7 @@ such as <code>email</code>.</td>
 </tr>
 <tr>
 <td><strong>API token</strong></td>
-<td>A long random string (starts with <code>yk_</code>) that a program
+<td>A long random string (starts with <code>yak_</code>) that a program
 sends with each request to prove which user it acts for. yammr issues
 these.</td>
 </tr>
@@ -450,7 +450,7 @@ the website. API tokens are stored on disk and keep working.</p>
 </thead>
 <tbody>
 <tr>
-<td>The user&#39;s yammr token (<code>yk_...</code>)</td>
+<td>The user&#39;s yammr token (<code>yak_...</code>)</td>
 <td>Each user</td>
 <td>yammr</td>
 </tr>
@@ -1956,7 +1956,7 @@ single sign-on</strong>.</li>
 <li>Log in through Globus and your institution, and accept the consent
 page.</li>
 <li>On the dashboard, generate an API token. It starts with
-<code>yk_</code> and is shown <strong>once</strong>; copy it now. yammr
+<code>yak_</code> and is shown <strong>once</strong>; copy it now. yammr
 keeps only a fingerprint of it and cannot show it again. Each person has
 one token at a time; generating another replaces it.</li>
 </ol>
@@ -1965,7 +1965,7 @@ address and model name filled in.</p>
 <h3 id="use-it">Use it</h3>
 <p><strong>[laptop]</strong></p>
 <pre class="bash"><code>source ~/yammr-env.sh
-export YAMMR_API_KEY=&quot;yk_...paste yours...&quot;
+export YAMMR_API_KEY=&quot;yak_...paste yours...&quot;
 
 curl &quot;https://$YAMMR_HOST/v1/models&quot; \
     -H &quot;Authorization: Bearer $YAMMR_API_KEY&quot;
@@ -2113,7 +2113,7 @@ of who connected and when, by IP address.</p>
 from the dashboard. To do it for them, on the <strong>[AWS
 host]</strong>:</p>
 <pre class="bash"><code>sudo -u yammr env HOME=/var/lib/yammr ERL_EPMD_ADDRESS=127.0.0.1 \
-    /opt/yammr/bin/yammr eval &#39;yammr_tokens:revoke(&lt;&lt;&quot;person@example.org&quot;&gt;&gt;).&#39;</code></pre>
+    /opt/yammr/bin/yammr eval &#39;yammr_access_key:revoke(&lt;&lt;&quot;person@example.org&quot;&gt;&gt;).&#39;</code></pre>
 <p>You should see <code>ok</code>. The address is the email Globus
 reported for that person. Note that they can sign in again and generate
 a new token unless they are also blocked at the Globus or institution
@@ -2198,13 +2198,13 @@ model outward:</p>
 </tr>
 <tr>
 <td>3</td>
-<td><code>curl -s http://127.0.0.1:4434/v1/models -H &quot;Authorization: Bearer yk_...&quot;</code></td>
+<td><code>curl -s http://127.0.0.1:4434/v1/models -H &quot;Authorization: Bearer yak_...&quot;</code></td>
 <td>AWS host</td>
 <td>model list</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>curl -s &quot;https://$YAMMR_HOST/v1/models&quot; -H &quot;Authorization: Bearer yk_...&quot;</code></td>
+<td><code>curl -s &quot;https://$YAMMR_HOST/v1/models&quot; -H &quot;Authorization: Bearer yak_...&quot;</code></td>
 <td>laptop</td>
 <td>model list</td>
 </tr>
@@ -2312,7 +2312,7 @@ works from the AWS host</td>
 <td><code>sudo ss -ltnp | grep 4434</code></td>
 </tr>
 <tr>
-<td>A crash mentioning <code>yammr_tokens</code> and
+<td>A crash mentioning <code>yammr_access_key</code> and
 <code>eacces</code></td>
 <td>The <code>yammr</code> user cannot write to
 <code>/var/lib/yammr</code></td>
@@ -2405,8 +2405,8 @@ see.</p>
 <tbody>
 <tr>
 <td><code>401</code> <code>Invalid token</code></td>
-<td>The <code>yk_</code> token is wrong, revoked, or replaced by a newer
-one</td>
+<td>The <code>yak_</code> token is wrong, revoked, or replaced by a
+newer one</td>
 <td>Generate a new token on the dashboard</td>
 </tr>
 <tr>
@@ -2691,6 +2691,13 @@ B</a></td>
 <td>Hidden <code>/system</code> page shows made-up models</td>
 <td>Cosmetic</td>
 <td>Ignore it</td>
+</tr>
+<tr>
+<td><code>/who</code> page shows active sessions and token holders</td>
+<td>Any signed-in user can see who else is signed in and who has
+tokens</td>
+<td>Restrict to an admin list in a future change if privacy is a
+concern</td>
 </tr>
 <tr>
 <td>No automated tests</td>

@@ -75,7 +75,7 @@ it.
 | **Client ID and client secret** | A username and password for *yammr itself*, issued by Globus when you register the application. The secret must be kept private. |
 | **Redirect URI** | The exact web address Globus sends the browser back to after login. Globus refuses any address you have not registered. Also called a callback URL. |
 | **Scope** | A named piece of information the application asks for at sign-in, such as `email`. |
-| **API token** | A long random string (starts with `yk_`) that a program sends with each request to prove which user it acts for. yammr issues these. |
+| **API token** | A long random string (starts with `yak_`) that a program sends with each request to prove which user it acts for. yammr issues these. |
 | **TLS / HTTPS** | Encryption for web traffic. Needs a certificate, which you get free from Let's Encrypt. |
 | **Reverse proxy** | A web server that accepts connections from the internet and passes them to another program on the same machine. nginx plays this role. |
 | **Reverse SSH tunnel** | An SSH connection opened *from* a protected machine *to* a public one, which the public machine can then use to reach back in. |
@@ -157,7 +157,7 @@ Two different secrets are involved, and they are easy to confuse:
 
 | Secret | Who holds it | Who checks it |
 |---|---|---|
-| The user's yammr token (`yk_...`) | Each user | yammr |
+| The user's yammr token (`yak_...`) | Each user | yammr |
 | The upstream key (`UPSTREAM_API_KEY`) | yammr's config file, and vLLM | vLLM |
 
 Users never see the upstream key. If someone leaves, you revoke their yammr token; the upstream
@@ -1476,7 +1476,7 @@ a stand-in model server, and not yet with a real model.**
 
 1. **[laptop]** Open `https://yammr.example.org/` and press **Continue with single sign-on**.
 2. Log in through Globus and your institution, and accept the consent page.
-3. On the dashboard, generate an API token. It starts with `yk_` and is shown **once**; copy it
+3. On the dashboard, generate an API token. It starts with `yak_` and is shown **once**; copy it
    now. yammr keeps only a fingerprint of it and cannot show it again. Each person has one token
    at a time; generating another replaces it.
 
@@ -1489,7 +1489,7 @@ in.
 
 ```bash
 source ~/yammr-env.sh
-export YAMMR_API_KEY="yk_...paste yours..."
+export YAMMR_API_KEY="yak_...paste yours..."
 
 curl "https://$YAMMR_HOST/v1/models" \
     -H "Authorization: Bearer $YAMMR_API_KEY"
@@ -1585,7 +1585,7 @@ for them, on the **[AWS host]**:
 
 ```bash
 sudo -u yammr env HOME=/var/lib/yammr ERL_EPMD_ADDRESS=127.0.0.1 \
-    /opt/yammr/bin/yammr eval 'yammr_tokens:revoke(<<"person@example.org">>).'
+    /opt/yammr/bin/yammr eval 'yammr_access_key:revoke(<<"person@example.org">>).'
 ```
 
 You should see `ok`. The address is the email Globus reported for that person. Note that they can
@@ -1639,8 +1639,8 @@ Start by finding out *which link is broken*. Work from the model outward:
 |---|---|---|---|
 | 1 | `curl -s http://127.0.0.1:8000/v1/models -H "Authorization: Bearer KEY"` | GPU node | model list |
 | 2 | `curl -s http://127.0.0.1:30000/v1/models -H "Authorization: Bearer KEY"` | AWS host | model list |
-| 3 | `curl -s http://127.0.0.1:4434/v1/models -H "Authorization: Bearer yk_..."` | AWS host | model list |
-| 4 | `curl -s "https://$YAMMR_HOST/v1/models" -H "Authorization: Bearer yk_..."` | laptop | model list |
+| 3 | `curl -s http://127.0.0.1:4434/v1/models -H "Authorization: Bearer yak_..."` | AWS host | model list |
+| 4 | `curl -s "https://$YAMMR_HOST/v1/models" -H "Authorization: Bearer yak_..."` | laptop | model list |
 
 The first test that fails tells you where to look: 1 is vLLM, 2 is the tunnel, 3 is yammr, 4 is
 nginx, DNS, or the security group.
@@ -1669,7 +1669,7 @@ these phrases.
 | A crash mentioning `tomerl` | The file is not valid TOML (often a missing quote) | Check quotes and brackets |
 | A crash mentioning `oidcc_provider_configuration_worker` | yammr could not fetch Globus's configuration at start-up | Check the issuer is exactly `https://auth.globus.org`, and that `curl https://auth.globus.org/.well-known/openid-configuration` works from the AWS host |
 | `eaddrinuse` | Something else is using port 4434 | `sudo ss -ltnp \| grep 4434` |
-| A crash mentioning `yammr_tokens` and `eacces` | The `yammr` user cannot write to `/var/lib/yammr` | `sudo chown yammr:yammr /var/lib/yammr` |
+| A crash mentioning `yammr_access_key` and `eacces` | The `yammr` user cannot write to `/var/lib/yammr` | `sudo chown yammr:yammr /var/lib/yammr` |
 
 The first three rows were observed on a laptop build; the others are inferred from the source.
 
@@ -1697,7 +1697,7 @@ The first three rows were observed on a laptop build; the others are inferred fr
 
 | You see | Cause | Fix |
 |---|---|---|
-| `401` `Invalid token` | The `yk_` token is wrong, revoked, or replaced by a newer one | Generate a new token on the dashboard |
+| `401` `Invalid token` | The `yak_` token is wrong, revoked, or replaced by a newer one | Generate a new token on the dashboard |
 | `400` with an empty body | The `Authorization` header is malformed, for example an empty variable | Check `echo $YAMMR_API_KEY` |
 | `403` `forbidden` | The path is not one of the four yammr relays | See [section 13](#13-first-sign-in-and-first-request) |
 | `502` `Connection refused at upstream` | Nothing is answering on `127.0.0.1:30000` | Tunnel or vLLM is down; run tests 1 and 2 above. yammr answers `502` even for a bad token when the upstream is down. |
@@ -1774,6 +1774,7 @@ These are properties of the software in the version this guide uses, not mistake
 | No health-check address | Monitoring must use `/` (expect 200) | |
 | Request body limit of 8 MB; query strings are not forwarded | Very large image requests fail | |
 | Hidden `/system` page shows made-up models | Cosmetic | Ignore it |
+| `/who` page shows active sessions and token holders | Any signed-in user can see who else is signed in and who has tokens | Restrict to an admin list in a future change if privacy is a concern |
 | No automated tests | Upgrades may break things | Re-run [section 17](#17-validation-checklist) after upgrading |
 
 ---

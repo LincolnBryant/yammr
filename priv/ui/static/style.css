@@ -198,7 +198,7 @@ mark {
 .who { min-width: 0; }
 .who .name { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .identity .who .name { font-size: 15px; }
-.who .email { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .email, .who .subject-uuid { font-size: 12px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Token card */
 .secret { display: flex; align-items: center; gap: 8px; margin-top: 10px; }

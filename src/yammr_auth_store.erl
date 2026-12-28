@@ -78,7 +78,7 @@ handle_call(list_sessions, _From, Table) ->
             email => maps:get(email, Map, <<>>),
             created => Created
         }
-        || {_, Map, Expiry, Created} <- Rows, Expiry >= Now
+     || {_, Map, Expiry, Created} <- Rows, Expiry >= Now
     ],
     {reply, Sessions, Table};
 handle_call(_Request, _From, State) ->

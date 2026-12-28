@@ -20,7 +20,9 @@ start(Claims, Req) ->
     Email = maps:get(<<"email">>, Claims, <<"unknown">>),
     Name = maps:get(<<"name">>, Claims, Email),
     SubjectUUID = maps:get(<<"sub">>, Claims),
-    {ok, Id} = yammr_auth_store:put(#{email => Email, name => Name, subject_uuid => SubjectUUID}, ?TTL_MS),
+    {ok, Id} = yammr_auth_store:put(
+        #{email => Email, name => Name, subject_uuid => SubjectUUID}, ?TTL_MS
+    ),
     cowboy_req:set_resp_cookie(?COOKIE, Id, Req, cookie_opts(Req, ?TTL_MS div 1000)).
 
 %% The signed-in user for this request, if any.

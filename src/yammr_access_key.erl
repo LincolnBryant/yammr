@@ -18,7 +18,7 @@ generate(User, Tag) ->
     Created = erlang:system_time(second),
     Expires = Created + ?DEFAULT_ACCESS_KEY_TTL,
     % Create new
-    khepri:transaction(
+    {ok, ok} = khepri:transaction(
         fun() ->
             khepri_tx:put(?BY_HASH ++ [Hash], #{<<"user">> => User, <<"tag">> => Tag}),
             khepri_tx:put(?BY_USER ++ [User] ++ [Tag], #{

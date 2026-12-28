@@ -1,6 +1,6 @@
 -module(yammr_access_key).
 % Same API as yammr_tokens
--export([generate/1, lookup/1, verify/1, revoke/1]).
+-export([generate/1, generate/2, lookup/1, verify/1, revoke/1, list_all/0]).
 
 -include_lib("khepri/include/khepri.hrl").
 
@@ -14,6 +14,9 @@
 -define(TOKEN_TTL, 31536000).
 
 generate(User) ->
+    generate(User, User).
+
+generate(User, Name) ->
     Secret = <<?PREFIX/binary, (yammr_util:rand_token())/binary>>,
     Hash = crypto:hash(sha256, Secret),
     % Eventually want tthis to be millisecond -- but match the existing API now
@@ -29,7 +32,8 @@ generate(User) ->
                 <<"prefix">> => ?PREFIX,
                 <<"hash">> => Hash,
                 <<"created_at">> => Created,
-                <<"expires_in">> => TTL
+                <<"expires_in">> => TTL,
+                <<"name">> => Name
             })
         end,
         rw
@@ -64,3 +68,24 @@ revoke(User) ->
         rw
     ),
     ok.
+
+%% List all token holders. Each entry is a map with `name', `email', and
+%% `created' (Unix seconds). Old tokens that predate the <<"name">> key
+%% default to the user's email. Intended for the /who page.
+list_all() ->
+    case khepri:get_many(?BY_USER ++ ['*']) of
+        {ok, Entries} when is_map(Entries) ->
+            lists:map(
+                fun({Path, Map}) ->
+                    User = lists:last(Path),
+                    #{
+                        name => maps:get(<<"name">>, Map, User),
+                        email => User,
+                        created => maps:get(<<"created_at">>, Map, 0)
+                    }
+                end,
+                maps:to_list(Entries)
+            );
+        {error, _} ->
+            []
+    end.

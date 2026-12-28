@@ -73,7 +73,7 @@ revoke(User) ->
 %% `created' (Unix seconds). Old tokens that predate the <<"name">> key
 %% default to the user's email. Intended for the /who page.
 list_all() ->
-    case khepri:get_many(?BY_USER ++ ['*']) of
+    case khepri:get_many(?BY_USER ++ [?KHEPRI_WILDCARD_STAR]) of
         {ok, Entries} when is_map(Entries) ->
             lists:map(
                 fun({Path, Map}) ->

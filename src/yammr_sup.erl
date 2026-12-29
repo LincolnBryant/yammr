@@ -38,7 +38,7 @@ init([ConfigPath]) ->
         },
         #{
             id => yammr_monitor_sup,
-            start => {yammr_oauth_sup, start_link, []},
+            start => {yammr_monitor_sup, start_link, []},
             type => supervisor
         }
     ],

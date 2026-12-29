@@ -35,6 +35,11 @@ init([ConfigPath]) ->
             id => yammr_oauth_sup,
             start => {yammr_oauth_sup, start_link, []},
             type => supervisor
+        },
+        #{
+            id => yammr_monitor_sup,
+            start => {yammr_oauth_sup, start_link, []},
+            type => supervisor
         }
     ],
     {ok, {SupFlags, ChildSpecs}}.

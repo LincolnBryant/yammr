@@ -44,6 +44,7 @@
 
     <nav class="nav" aria-label="Pages">
       <a href="/dashboard" {% if active == "dashboard" %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
+      <a href="/who" {% if active == "who" %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-user"/></svg>Who's online</a>
       {# System page hidden until metering is real (route still live in yammr_ui). #}
     </nav>
 
@@ -53,6 +54,7 @@
         <div class="who">
           <div class="name">{{ user.name }}</div>
           <div class="email" title="{{ user.email }}">{{ user.email }}</div>
+          <div class="subject-uuid" title="{{ user.subject_uuid }}">Subject UUID: {{ user.subject_uuid }}</div>
         </div>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch light/dark theme" title="Switch theme">
           <svg class="icon i-moon"><use href="#i-moon"/></svg><svg class="icon i-sun"><use href="#i-sun"/></svg>

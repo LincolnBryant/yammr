@@ -3,7 +3,7 @@
 
 %% API
 -export([start_link/0]).
--export([put/1, put/2, take/1, lookup/1, delete/1]).
+-export([put/1, put/2, take/1, lookup/1, delete/1, list_sessions/0]).
 
 %% gen_server callbacks
 -export([
@@ -45,6 +45,12 @@ lookup(Id) ->
 delete(Id) ->
     gen_server:call(?MODULE, {delete, Id}).
 
+%% List all active (non-expired) sessions. Each entry is a map with
+%% `name`, `email`, and `created' (Unix seconds). Intended for the /who page.
+-spec list_sessions() -> [#{name => binary(), email => binary(), created => integer()}].
+list_sessions() ->
+    gen_server:call(?MODULE, list_sessions).
+
 init([]) ->
     Table = ets:new(?MODULE, [public, set, {write_concurrency, true}]),
     erlang:send_after(?SWEEP_MS, self(), sweep),
@@ -53,7 +59,8 @@ init([]) ->
 handle_call({put, Map, TtlMs}, _From, Table) ->
     Id = yammr_util:rand_token(),
     Expiry = erlang:monotonic_time(millisecond) + TtlMs,
-    true = ets:insert(Table, {Id, Map, Expiry}),
+    Created = erlang:system_time(second),
+    true = ets:insert(Table, {Id, Map, Expiry, Created}),
     {reply, {ok, Id}, Table};
 handle_call({take, Id}, _From, Table) ->
     {reply, check_validity(ets:take(Table, Id)), Table};
@@ -62,6 +69,18 @@ handle_call({lookup, Id}, _From, Table) ->
 handle_call({delete, Id}, _From, Table) ->
     true = ets:delete(Table, Id),
     {reply, ok, Table};
+handle_call(list_sessions, _From, Table) ->
+    Now = erlang:monotonic_time(millisecond),
+    Rows = ets:tab2list(Table),
+    Sessions = [
+        #{
+            name => maps:get(name, Map, maps:get(email, Map, <<>>)),
+            email => maps:get(email, Map, <<>>),
+            created => Created
+        }
+     || {_, Map, Expiry, Created} <- Rows, Expiry >= Now
+    ],
+    {reply, Sessions, Table};
 handle_call(_Request, _From, State) ->
     {reply, ignored, State}.
 
@@ -71,7 +90,7 @@ handle_cast(_Msg, State) ->
 % Periodically delete expired entries
 handle_info(sweep, Table) ->
     Now = erlang:monotonic_time(millisecond),
-    ets:select_delete(Table, [{{'_', '_', '$1'}, [{'<', '$1', Now}], [true]}]),
+    ets:select_delete(Table, [{{'_', '_', '$1', '_'}, [{'<', '$1', Now}], [true]}]),
     erlang:send_after(?SWEEP_MS, self(), sweep),
     {noreply, Table};
 handle_info(_Info, Table) ->
@@ -84,7 +103,7 @@ code_change(_OldVsn, State, _Extra) ->
     {ok, State}.
 
 %% Internal functions
-check_validity([{_, Data, Expiry}]) ->
+check_validity([{_, Data, Expiry, _Created}]) ->
     case erlang:monotonic_time(millisecond) < Expiry of
         true -> {ok, Data};
         false -> {error, expired}

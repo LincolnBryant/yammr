@@ -1,0 +1,72 @@
+{% extends "layout.dtl" %}
+{% block title %}Who's online{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Who's online</h1>
+    <p>Active browser sessions and API token holders.</p>
+  </div>
+</div>
+
+{# Active browser sessions #}
+<section class="card">
+  <div class="card-header">
+    <h2><svg class="icon"><use href="#i-user"/></svg>Active sessions</h2>
+    <span class="small faint">In-memory; cleared on restart</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Start time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>{{ s.email }}</td>
+          <td class="mono">{{ s.created }}</td>
+        </tr>
+        {% endfor %}
+        {% if not sessions %}
+        <tr><td colspan="3" class="muted">No active sessions.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{# API token holders #}
+<section class="card">
+  <div class="card-header">
+    <h2><svg class="icon"><use href="#i-key"/></svg>API token holders</h2>
+    <span class="small faint">Persisted in Khepri; survives restarts</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Token created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in token_holders %}
+        <tr>
+          <td>{{ t.name }}</td>
+          <td>{{ t.email }}</td>
+          <td class="mono">{{ t.created }}</td>
+        </tr>
+        {% endfor %}
+        {% if not token_holders %}
+        <tr><td colspan="3" class="muted">No tokens issued.</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

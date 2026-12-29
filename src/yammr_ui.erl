@@ -18,6 +18,7 @@ routes() ->
         {"/", ?MODULE, login},
         {"/dashboard", ?MODULE, dashboard},
         {"/system", ?MODULE, system},
+        {"/who", ?MODULE, who},
         %% fragments
         {"/dashboard/token", ?MODULE, token},
         {"/dashboard/connect/:harness", ?MODULE, connect},
@@ -72,12 +73,20 @@ handle(dashboard, <<"GET">>, User, Req) ->
 handle(system, <<"GET">>, User, Req) ->
     Vars = (page(system, User))#{usage => usage(User), models => models()},
     render(system_dtl, Vars, Req);
+handle(who, <<"GET">>, User, Req) ->
+    Sessions = yammr_auth_store:list_sessions(),
+    TokenHolders = yammr_access_key:list_all(),
+    Vars = (page(who, User))#{
+        sessions => [format_session(S) || S <- Sessions],
+        token_holders => [format_token_holder(T) || T <- TokenHolders]
+    },
+    render(who_dtl, Vars, Req);
 %% --- fragments -------------------------------------------------------------
 
 %% Token panel: POST generates (response shows the secret once), DELETE revokes.
-handle(token, <<"POST">>, #{email := Email} = User, Req) ->
+handle(token, <<"POST">>, #{email := Email, name := Name} = User, Req) ->
     % TODO: How do we ensure the email isn't being impersonated?
-    {ok, Result} = yammr_access_key:generate(Email),
+    {ok, Result} = yammr_access_key:generate(Email, Name),
     #{<<"secret">> := Secret} = Result,
     render(token_panel_dtl, (token_vars(User))#{secret => Secret}, Req);
 handle(token, <<"DELETE">>, #{email := Email} = User, Req) ->
@@ -117,6 +126,14 @@ token_vars(#{email := Email}) ->
         none ->
             #{}
     end.
+
+%% One row in the active-sessions table on /who.
+format_session(#{name := Name, email := Email, created := Created}) ->
+    #{name => Name, email => Email, created => rfc3339(Created)}.
+
+%% One row in the token-holders table on /who.
+format_token_holder(#{name := Name, email := Email, created := Created}) ->
+    #{name => Name, email => Email, created => rfc3339(Created)}.
 
 %% Connect card showing one harness's tab. The steps and snippet come from
 %% harness/<id>.dtl via connect.dtl; we only supply what they interpolate.

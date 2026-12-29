@@ -5,7 +5,7 @@
   <div class="card-header">
     <h2><svg class="icon"><use href="#i-key"/></svg>API token</h2>
     {# Quiet by default. Only speak up when the token needs the user's attention. #}
-    {# yammr_tokens doesn't set `stale` yet; when it does (expiry, upstream rotation), this appears. #}
+    {# yammr_access_key doesn't set `stale` yet; when it does (expiry, upstream rotation), this appears. #}
     {% if token.stale %}<span class="badge warn">needs refresh</span>{% endif %}
   </div>
 

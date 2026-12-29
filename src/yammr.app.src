@@ -13,7 +13,8 @@
         gun,
         oidcc,
         tomerl,
-        erlydtl
+        erlydtl,
+	khepri
     ]},
     {env, []},
     {modules, []},

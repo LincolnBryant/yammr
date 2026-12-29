@@ -1,0 +1,3 @@
+-define(PREFIX, <<"yak_">>).
+-define(BY_USER, [<<"yammr">>, <<"token">>, <<"by_user">>]).
+-define(BY_HASH, [<<"yammr">>, <<"token">>, <<"by_hash">>]).

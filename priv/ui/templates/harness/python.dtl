@@ -5,7 +5,7 @@
 <div class="codeblock">
 <pre><code>from openai import OpenAI
 
-client = OpenAI(base_url="{{ base_url }}", api_key="<mark>yk_...</mark>")
+client = OpenAI(base_url="{{ base_url }}", api_key="<mark>yak_...</mark>")
 
 resp = client.chat.completions.create(
     model="{{ model }}",

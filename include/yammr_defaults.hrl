@@ -1,2 +1,5 @@
 -define(DEFAULT_OIDC_SCOPES, [<<"openid">>, <<"profile">>, <<"email">>, <<"offline_access">>]).
 -define(DEFAULT_COWBOY_IDLE_TIMEOUT, 600_000).
+-define(DEFAULT_ACCESS_KEY_TTL, 31_536_000). % Roughly a year
+-define(DEFAULT_MONITOR_INTERVAL, 300). % Check every 5 minutes
+-define(DEFAULT_MONITOR_INTERVAL_JITTER, 30). % 30s of jitter

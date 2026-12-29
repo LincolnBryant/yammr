@@ -5,7 +5,7 @@
 </ol>
 <div class="codeblock">
 <pre><code>Base URL:  {{ base_url }}
-API key:   <mark>yk_...</mark>
+API key:   <mark>yak_...</mark>
 Model id:  {{ model }}</code></pre>
   {% include "copy_button.dtl" %}
 </div>
